@@ -112,6 +112,7 @@
                     ['label' => 'Data Peran', 'route' => 'roles.index'],
                     ['label' => 'Data Wajah', 'route' => 'face-enrollment.index'],
                 ]],
+                ['label' => 'Tampilan Landing Page', 'permission' => 'manage-users', 'route' => 'landing-settings.edit', 'icon' => 'home'],
                 ['label' => 'Tutorial', 'route' => 'tutorial', 'icon' => 'question-circle'],
             ]],
         ];

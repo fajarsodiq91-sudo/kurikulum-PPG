@@ -21,6 +21,8 @@ use App\Http\Controllers\GenerusController;
 use App\Http\Controllers\GroupDefaultScheduleController;
 use App\Http\Controllers\GuardianController;
 use App\Http\Controllers\KontrolController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LandingSettingController;
 use App\Http\Controllers\LearningJournalController;
 use App\Http\Controllers\LearningMaterialController;
 use App\Http\Controllers\LearningSessionController;
@@ -57,7 +59,7 @@ use App\Http\Controllers\UjianController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('landing'))->name('landing');
+Route::get('/', LandingController::class)->name('landing');
 
 Route::get('/tutorial', [TutorialController::class, 'index'])->name('tutorial');
 
@@ -118,6 +120,13 @@ Route::middleware(['auth', 'permission:manage-announcements'])->group(function (
 });
 
 Route::middleware(['auth', 'permission:manage-users'])->group(function () {
+    Route::get('/pengaturan/landing-page', [LandingSettingController::class, 'edit'])
+        ->name('landing-settings.edit');
+    Route::put('/pengaturan/landing-page', [LandingSettingController::class, 'update'])
+        ->name('landing-settings.update');
+    Route::delete('/pengaturan/landing-page', [LandingSettingController::class, 'destroy'])
+        ->name('landing-settings.destroy');
+
     Route::get('/users', [UserController::class, 'index'])
         ->name('users.index');
     Route::post('/users', [UserController::class, 'store'])
