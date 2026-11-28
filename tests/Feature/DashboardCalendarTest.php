@@ -59,6 +59,28 @@ class DashboardCalendarTest extends TestCase
             ->assertOk()->assertSee('Batalkan libur');
     }
 
+    public function test_the_welcome_banner_counts_only_todays_learning_sessions(): void
+    {
+        $region = Region::create(['name' => 'Daerah Test', 'code' => 'RT', 'slug' => 'daerah-test', 'is_active' => true]);
+        $village = Village::create(['region_id' => $region->id, 'name' => 'Desa Test', 'code' => 'DT', 'slug' => 'desa-test', 'is_active' => true]);
+        $group = Group::create(['village_id' => $village->id, 'name' => 'Kelompok HNH', 'code' => 'HNH', 'slug' => 'hnh', 'is_active' => true]);
+
+        foreach ([now(), now(), now()->addDay()] as $sessionDate) {
+            LearningSession::create([
+                'level' => LearningSession::LEVEL_GROUP,
+                'group_id' => $group->id,
+                'village_id' => $village->id,
+                'session_date' => $sessionDate->toDateString(),
+                'status' => 'scheduled',
+            ]);
+        }
+
+        $this->actingAs($this->createUserWithGlobalPermission('manage-learning-sessions'))
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertSee('2 sesi KBM hari ini');
+    }
+
     public function test_a_kelompok_user_sees_and_can_add_their_own_sessions_from_the_calendar(): void
     {
         $region = Region::create(['name' => 'Daerah Test', 'code' => 'RT', 'slug' => 'daerah-test', 'is_active' => true]);

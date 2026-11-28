@@ -2,23 +2,28 @@
     $dayLabels = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
     $levelDotColors = ['bg-amber-500', 'bg-sky-600', 'bg-emerald-600', 'bg-violet-600', 'bg-rose-600', 'bg-orange-500', 'bg-teal-600'];
     $levelDotFor = fn ($levelId) => $levelDotColors[$levelId % count($levelDotColors)];
-    $headerClassFor = fn ($i) => $i >= 5 ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white';
+    $headerClassFor = fn ($i) => $i >= 5 ? 'bg-rose-50 text-rose-600' : 'bg-slate-50 text-slate-500';
     $dateClassFor = fn ($dayOfWeek) => in_array($dayOfWeek, [0, 6], true) ? 'text-rose-600' : 'text-slate-900';
 @endphp
 
-<x-card class="mt-6">
-    <p class="text-sm font-semibold text-amber-600">Kalender KBM</p>
-    <div class="mt-1 flex flex-wrap items-center gap-3">
-        <a href="{{ route('dashboard') }}" class="rounded-full border border-slate-300 px-4 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Hari Ini</a>
-        <div class="flex items-center">
-            <a href="{{ route('dashboard', ['month' => $calendarMonth->copy()->subMonth()->format('Y-m'), 'group_id' => $calendarGroupId]) }}" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bulan sebelumnya">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </a>
-            <a href="{{ route('dashboard', ['month' => $calendarMonth->copy()->addMonth()->format('Y-m'), 'group_id' => $calendarGroupId]) }}" class="rounded-full p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Bulan berikutnya">
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </a>
+<x-card>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <p class="text-sm font-semibold text-amber-600">Kalender KBM</p>
+            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ $calendarMonth->translatedFormat('F Y') }}</h2>
         </div>
-        <h2 class="text-xl font-semibold text-slate-950">{{ $calendarMonth->translatedFormat('F Y') }}</h2>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('dashboard') }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Hari Ini</a>
+            <div class="flex items-center overflow-hidden rounded-lg border border-slate-300">
+                <a href="{{ route('dashboard', ['month' => $calendarMonth->copy()->subMonth()->format('Y-m'), 'group_id' => $calendarGroupId]) }}" class="p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" aria-label="Bulan sebelumnya">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                </a>
+                <span class="h-5 w-px bg-slate-300"></span>
+                <a href="{{ route('dashboard', ['month' => $calendarMonth->copy()->addMonth()->format('Y-m'), 'group_id' => $calendarGroupId]) }}" class="p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800" aria-label="Bulan berikutnya">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
     </div>
 
     @if ($calendarGroups->count() > 1)
@@ -55,7 +60,9 @@
 
     <div class="mt-5 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
         @foreach ($dayLabels as $i => $label)
-            <div class="px-2 py-1.5 text-center text-xs font-semibold {{ $headerClassFor($i) }}">{{ $label }}</div>
+            <div class="px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wide {{ $headerClassFor($i) }}">
+                <span class="sm:hidden">{{ mb_substr($label, 0, 3) }}</span><span class="hidden sm:inline">{{ $label }}</span>
+            </div>
         @endforeach
 
         @foreach ($calendarDays as $day)
@@ -110,26 +117,25 @@
                 $hiddenBadgeCount = max(0, $dayBadges->count() - $maxVisibleBadges);
                 $cellBg = match (true) {
                     ! $isCurrentMonth => 'bg-slate-50',
-                    $day->isToday() => 'bg-brand-100',
+                    $day->isToday() => 'bg-brand-50',
                     default => 'bg-white',
                 };
-                $cellClasses = 'relative flex min-h-[4.5rem] flex-col items-start gap-0.5 p-1.5 sm:min-h-[5.75rem] '.$cellBg
-                    .($day->isToday() ? ' ring-1 ring-inset ring-brand-300' : '')
-                    .($isSelected && ! $day->isToday() ? ' ring-2 ring-inset ring-brand-600' : '');
+                $cellClasses = 'relative flex min-h-[4.5rem] flex-col items-start gap-1 p-1.5 sm:min-h-[5.75rem] '.$cellBg
+                    .($isSelected ? ' ring-2 ring-inset ring-brand-600' : '');
             @endphp
 
             @php
                 $dayHref = route('dashboard', ['month' => $calendarMonth->format('Y-m'), 'date' => $day->toDateString(), 'group_id' => $calendarGroupId]);
             @endphp
             @if ($isCurrentMonth)
-                <a href="{{ $dayHref }}" class="{{ $cellClasses }} transition hover:bg-slate-50" title="Lihat agenda tanggal ini">
+                <a href="{{ $dayHref }}" class="{{ $cellClasses }} transition hover:bg-brand-50/70" title="Lihat agenda tanggal ini">
             @else
                 <div class="{{ $cellClasses }}">
             @endif
                 @if ($hasHoliday)
                     <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-600" title="Ada jadwal libur"></span>
                 @endif
-                <span class="text-sm {{ $day->isToday() ? 'font-bold text-brand-700' : ($isCurrentMonth ? 'font-medium '.$dateClassFor($i) : 'font-medium text-slate-300') }}">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full text-sm {{ $day->isToday() ? 'bg-brand-600 font-bold text-white shadow-sm shadow-brand-600/30' : ($isCurrentMonth ? 'font-medium '.$dateClassFor($i) : 'font-medium text-slate-300') }}">
                     {{ $day->day }}
                 </span>
                 @if ($dayBadges->isNotEmpty())

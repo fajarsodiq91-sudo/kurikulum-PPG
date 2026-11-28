@@ -15,6 +15,7 @@ use App\Models\Level;
 use App\Models\Munaqosah;
 use App\Models\Musyawaroh;
 use App\Models\Semester;
+use App\Models\Setting;
 use App\Models\Teacher;
 use App\Models\Training;
 use App\Models\Ujian;
@@ -40,6 +41,10 @@ class DashboardController extends Controller
             : now()->startOfMonth();
 
         return view('dashboard.index', [
+            'heroImage' => Setting::landingHeroImageUrl(),
+            'todaySessionCount' => $this->canSee($user, 'learning-sessions')
+                ? LearningSession::query()->visibleTo($user)->whereDate('session_date', now()->toDateString())->count()
+                : null,
             'generusCount' => Generus::query()->when($canSeeGenerus, fn ($query) => $query->visibleTo($user))->where('status', 'active')->count(),
             'teacherCount' => Teacher::query()->when($this->canSee($user, 'teachers'), fn ($query) => $query->visibleTo($user))->where('status', 'active')->count(),
             'villageCount' => Village::query()->where('is_active', true)->count(),

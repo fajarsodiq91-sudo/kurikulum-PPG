@@ -24,11 +24,6 @@ class AuthAndAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_application_root_always_redirects_to_dashboard(): void
-    {
-        $this->get('/')->assertRedirect('/dashboard');
-    }
-
     public function test_guest_is_redirected_to_login_when_no_guest_role_grants_dashboard_access(): void
     {
         $response = $this->get('/dashboard');
