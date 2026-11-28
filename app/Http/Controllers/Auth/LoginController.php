@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\FaceDescriptors;
 use App\Support\MemberLogin;
@@ -18,7 +19,9 @@ class LoginController extends Controller
 {
     public function showLoginForm(): View
     {
-        return view('auth.login');
+        return view('auth.login', [
+            'heroImage' => Setting::landingHeroImageUrl(),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse

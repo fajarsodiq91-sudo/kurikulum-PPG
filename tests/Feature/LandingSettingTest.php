@@ -49,6 +49,7 @@ class LandingSettingTest extends TestCase
 
         auth()->logout();
         $this->get('/')->assertSee('storage/'.$newPath);
+        $this->get('/login')->assertOk()->assertSee('storage/'.$newPath);
     }
 
     public function test_admin_can_remove_the_hero_image(): void
