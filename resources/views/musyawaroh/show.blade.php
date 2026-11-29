@@ -7,20 +7,75 @@
 @section('content')
     @php $user = auth()->user(); $locked = $musyawaroh->isLocked(); @endphp
 
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Pengurus</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ $musyawaroh->title ?: 'Musyawaroh' }}</h2>
-        <p class="mt-2 text-sm text-slate-500">
-            {{ $musyawaroh->meeting_date->translatedFormat('l, d M Y') }}
-            @if ($musyawaroh->start_time)
-                &middot; {{ \Illuminate\Support\Carbon::parse($musyawaroh->start_time)->format('H:i') }}@if ($musyawaroh->end_time)-{{ \Illuminate\Support\Carbon::parse($musyawaroh->end_time)->format('H:i') }}@endif WIB
-            @endif
-            @if ($musyawaroh->location)
-                &middot; {{ $musyawaroh->location }}
-            @endif
-            &middot; dibuat oleh {{ $musyawaroh->createdBy?->name ?? '-' }}
-        </p>
-    </div>
+    @php
+        $attendanceCounts = $musyawaroh->attendees->countBy('status');
+        $meetingState = match (true) {
+            $musyawaroh->meeting_date->isToday() => ['Hari ini', 'emerald'],
+            $musyawaroh->meeting_date->isFuture() => ['Akan datang', 'brand'],
+            default => ['Selesai', 'slate'],
+        };
+        $timeLabel = $musyawaroh->start_time
+            ? \Illuminate\Support\Carbon::parse($musyawaroh->start_time)->format('H:i').($musyawaroh->end_time ? '–'.\Illuminate\Support\Carbon::parse($musyawaroh->end_time)->format('H:i') : '').' WIB'
+            : null;
+    @endphp
+
+    @section('page-actions')
+        <a href="{{ route('musyawaroh.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke daftar</a>
+    @endsection
+
+    <section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="bg-gradient-to-r from-brand-900 via-brand-700 to-brand-500 px-6 py-5 text-white">
+            <div class="flex flex-wrap items-center gap-2">
+                <x-badge :color="$meetingState[1]" class="!bg-white/90">{{ $meetingState[0] }}</x-badge>
+                @if ($locked)
+                    <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold ring-1 ring-white/25">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+                        Terkunci
+                    </span>
+                @endif
+            </div>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight">{{ $musyawaroh->title ?: 'Musyawaroh' }}</h2>
+            <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-brand-50/90">
+                <div class="flex items-center gap-1.5">
+                    <dt class="sr-only">Tanggal</dt>
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 8.25h16.5M5.25 5.25h13.5a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5v-12a1.5 1.5 0 0 1 1.5-1.5Z" /></svg>
+                    <dd>{{ $musyawaroh->meeting_date->translatedFormat('l, d M Y') }}</dd>
+                </div>
+                @if ($timeLabel)
+                    <div class="flex items-center gap-1.5">
+                        <dt class="sr-only">Waktu</dt>
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 2M20.25 12a8.25 8.25 0 1 1-16.5 0 8.25 8.25 0 0 1 16.5 0Z" /></svg>
+                        <dd>{{ $timeLabel }}</dd>
+                    </div>
+                @endif
+                @if ($musyawaroh->location)
+                    <div class="flex items-center gap-1.5">
+                        <dt class="sr-only">Lokasi</dt>
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 6-7.5 11.25-7.5 11.25S4.5 16.5 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                        <dd>{{ $musyawaroh->location }}</dd>
+                    </div>
+                @endif
+                <div class="flex items-center gap-1.5">
+                    <dt class="sr-only">Dibuat oleh</dt>
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.25a7.5 7.5 0 0 1 15 0" /></svg>
+                    <dd>dibuat oleh {{ $musyawaroh->createdBy?->name ?? '-' }}</dd>
+                </div>
+            </dl>
+        </div>
+        <dl class="grid grid-cols-2 divide-x divide-y divide-slate-100 sm:grid-cols-4 sm:divide-y-0">
+            @foreach ([
+                ['label' => 'Hadir', 'value' => $attendanceCounts->get('hadir', 0), 'color' => 'text-emerald-600'],
+                ['label' => 'Izin', 'value' => $attendanceCounts->get('izin', 0), 'color' => 'text-amber-600'],
+                ['label' => 'Alpha', 'value' => $attendanceCounts->get('alpha', 0), 'color' => 'text-rose-600'],
+                ['label' => 'Belum Diisi', 'value' => $attendanceCounts->get('diundang', 0), 'color' => 'text-slate-500'],
+            ] as $stat)
+                <div class="px-6 py-4">
+                    <dt class="text-xs font-semibold uppercase tracking-wide text-slate-400">{{ $stat['label'] }}</dt>
+                    <dd class="mt-1 text-2xl font-bold {{ $stat['color'] }}">{{ $stat['value'] }}</dd>
+                </div>
+            @endforeach
+        </dl>
+    </section>
 
     @if ($musyawaroh->isEditableBy($user))
         <x-card class="mb-6">

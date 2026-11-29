@@ -214,6 +214,11 @@ class MusyawarohTest extends TestCase
 
         $this->assertDatabaseHas('musyawaroh_attendees', ['id' => $izinAttendee->id, 'status' => 'izin']);
         $this->assertDatabaseHas('musyawaroh_attendees', ['id' => $alphaAttendee->id, 'status' => 'alpha']);
+
+        $this->actingAs($desaUser)->get(route('musyawaroh.show', $musyawaroh))
+            ->assertOk()
+            ->assertSee('Akan datang')
+            ->assertSeeInOrder(['Hadir', '0', 'Izin', '1', 'Alpha', '1', 'Belum Diisi', '0']);
     }
 
     public function test_an_invitee_outside_the_creators_reach_is_silently_ignored(): void
