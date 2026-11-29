@@ -74,6 +74,7 @@
                 $daySessions = $isCurrentMonth ? $ownSessions->get($day->toDateString(), collect()) : collect();
                 $dayEvents = $isCurrentMonth ? $calendarEvents->get($day->toDateString(), collect()) : collect();
                 $dayMusyawarohs = $isCurrentMonth ? $calendarMusyawarohs->get($day->toDateString(), collect()) : collect();
+                $dayPrograms = $isCurrentMonth ? $calendarPrograms->get($day->toDateString(), collect()) : collect();
                 $hasHoliday = $matchingPatterns->contains(fn ($pattern) => $pattern->exceptionOn($day) !== null);
                 $dayBadges = $matchingPatterns->unique('level_id')
                     ->map(function ($pattern) use ($day, $levelDotFor) {
@@ -110,6 +111,14 @@
                         'icon' => 'clipboard-check',
                         'label' => $musyawaroh->title ?: 'Musyawaroh',
                         'title' => 'Musyawaroh: '.($musyawaroh->title ?: 'Tanpa judul'),
+                        'holiday' => false,
+                    ]))
+                    ->concat($dayPrograms->map(fn ($program) => [
+                        'bg' => 'bg-teal-600',
+                        'code' => null,
+                        'icon' => 'clock',
+                        'label' => $program->title,
+                        'title' => 'Jadwal Program: '.$program->title,
                         'holiday' => false,
                     ]));
                 $maxVisibleBadges = 3;
@@ -170,7 +179,7 @@
     @php
         $legendLevels = $defaultSchedules->pluck('level')->filter()->unique('id')->sortBy('sort_order');
     @endphp
-    @if ($legendLevels->isNotEmpty() || $canCreateOwnSessions)
+    @if ($legendLevels->isNotEmpty() || $canCreateOwnSessions || $calendarPrograms->isNotEmpty())
         <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-700">
             @foreach ($legendLevels as $level)
                 <span class="flex items-center gap-2">
@@ -186,6 +195,14 @@
                         <x-sidebar-icon name="users" class="h-3.5 w-3.5 text-white" />
                     </span>
                     Jadwal Sendiri
+                </span>
+            @endif
+            @if ($calendarPrograms->isNotEmpty())
+                <span class="flex items-center gap-2">
+                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-teal-600">
+                        <x-sidebar-icon name="clock" class="h-3.5 w-3.5 text-white" />
+                    </span>
+                    Jadwal Program
                 </span>
             @endif
         </div>
@@ -225,6 +242,38 @@
                         </span>
                         <p class="mt-1 text-xs text-amber-800">{{ \Illuminate\Support\Str::limit($event->body, 120) }}</p>
                     </div>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($selectedPrograms->isNotEmpty())
+            @php
+                $programTypeLabels = ['meeting' => 'Rapat', 'training' => 'Pelatihan', 'monitoring' => 'Monitoring', 'evaluation' => 'Evaluasi'];
+                $programStatusLabels = ['planned' => 'Direncanakan', 'confirmed' => 'Dikonfirmasi', 'completed' => 'Selesai'];
+            @endphp
+            <div class="mt-3 space-y-2">
+                @foreach ($selectedPrograms as $program)
+                    @php
+                        $programStart = \Illuminate\Support\Carbon::parse($program->scheduled_at);
+                        $programEnd = $program->end_at ? \Illuminate\Support\Carbon::parse($program->end_at) : null;
+                    @endphp
+                    <a href="{{ route('activity-schedules.index') }}" class="block rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm transition hover:bg-teal-100">
+                        <span class="flex items-center gap-2">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600">
+                                <x-sidebar-icon name="clock" class="h-4 w-4 text-white" />
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block font-semibold text-teal-900">{{ $program->title }}</span>
+                                <span class="block text-xs text-teal-800">
+                                    {{ $programTypeLabels[$program->type] ?? $program->type }}
+                                    · {{ $programStatusLabels[$program->status] ?? $program->status }}
+                                    · {{ $programStart->format('d/m H:i') }}{{ $programEnd ? ' – '.$programEnd->format($programEnd->isSameDay($programStart) ? 'H:i' : 'd/m H:i') : '' }}
+                                    @if ($program->location) · {{ $program->location }} @endif
+                                    @if ($program->organizationUnit) · {{ $program->organizationUnit->name }} @endif
+                                </span>
+                            </span>
+                        </span>
+                    </a>
                 @endforeach
             </div>
         @endif

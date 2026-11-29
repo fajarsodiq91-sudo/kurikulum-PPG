@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicYear;
+use App\Models\ActivitySchedule;
 use App\Models\Announcement;
 use App\Models\ClassGrade;
 use App\Models\DefaultSchedule;
@@ -157,6 +158,8 @@ class DashboardController extends Controller
             ->get()
             ->groupBy(fn (Musyawaroh $musyawaroh): string => $musyawaroh->meeting_date->toDateString());
 
+        $calendarPrograms = $this->programsByDate($user, $calendarMonth);
+
         return [
             'calendarMonth' => $calendarMonth,
             'calendarDays' => $this->buildCalendarDays($calendarMonth),
@@ -182,6 +185,8 @@ class DashboardController extends Controller
             'calendarMusyawarohs' => $calendarMusyawarohs,
             'selectedEvents' => $calendarEvents->get($selectedDate->toDateString(), collect()),
             'selectedMusyawarohs' => $calendarMusyawarohs->get($selectedDate->toDateString(), collect()),
+            'calendarPrograms' => $calendarPrograms,
+            'selectedPrograms' => $calendarPrograms->get($selectedDate->toDateString(), collect()),
             'canCreateEvent' => $user?->hasPermission('manage-announcements') ?? false,
             'canCreateMusyawaroh' => $user?->hasPermission('manage-tasks') ?? false,
         ];
@@ -513,6 +518,43 @@ class DashboardController extends Controller
      * An anonymous visitor is checked against the guest role's own permissions, the same
      * way the `permission:` route middleware already grants them read-only access.
      */
+    /**
+     * Activity schedules (Jadwal Program) touching the month, keyed by every date they span.
+     *
+     * @return Collection<string, Collection<int, ActivitySchedule>>
+     */
+    private function programsByDate(?User $user, Carbon $calendarMonth): Collection
+    {
+        if ($user === null || ! $this->canSee($user, 'activity-schedules')) {
+            return collect();
+        }
+
+        $monthStart = $calendarMonth->copy()->startOfMonth();
+        $monthEnd = $calendarMonth->copy()->endOfMonth();
+
+        $programsByDate = collect();
+
+        ActivitySchedule::query()
+            ->with('organizationUnit')
+            ->where('scheduled_at', '<=', $monthEnd->copy()->endOfDay())
+            ->where(fn (Builder $query) => $query
+                ->where('end_at', '>=', $monthStart)
+                ->orWhere(fn (Builder $single) => $single->whereNull('end_at')->where('scheduled_at', '>=', $monthStart)))
+            ->orderBy('scheduled_at')
+            ->get()
+            ->each(function (ActivitySchedule $program) use ($programsByDate, $monthStart, $monthEnd): void {
+                $startsAt = Carbon::parse($program->scheduled_at);
+                $day = $startsAt->copy()->startOfDay()->max($monthStart);
+                $lastDay = Carbon::parse($program->end_at ?? $startsAt)->startOfDay()->min($monthEnd->copy()->startOfDay());
+
+                for (; $day->lte($lastDay); $day->addDay()) {
+                    $programsByDate->put($day->toDateString(), $programsByDate->get($day->toDateString(), collect())->push($program));
+                }
+            });
+
+        return $programsByDate;
+    }
+
     private function canSee(?User $user, string $module): bool
     {
         if ($user !== null) {

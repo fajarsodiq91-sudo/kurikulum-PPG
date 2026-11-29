@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicYear;
+use App\Models\ActivitySchedule;
 use App\Models\Announcement;
 use App\Models\ClassGrade;
 use App\Models\DefaultSchedule;
@@ -11,6 +12,7 @@ use App\Models\GroupDefaultSchedule;
 use App\Models\LearningSession;
 use App\Models\Level;
 use App\Models\Musyawaroh;
+use App\Models\OrganizationUnit;
 use App\Models\Permission;
 use App\Models\Region;
 use App\Models\Role;
@@ -446,6 +448,36 @@ class DashboardCalendarTest extends TestCase
         ]);
 
         return [$level, $academicYear, $semester];
+    }
+
+    public function test_activity_schedules_show_on_every_day_they_span_for_permitted_users_only(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(8, 0));
+        $unit = OrganizationUnit::create(['name' => 'Bidang Pendidikan', 'code' => 'BP', 'status' => 'active']);
+        ActivitySchedule::create([
+            'organization_unit_id' => $unit->id, 'title' => 'Kemah Generus', 'type' => 'training',
+            'scheduled_at' => '2026-11-14 08:00:00', 'end_at' => '2026-11-16 12:00:00', 'location' => 'Bumi Perkemahan', 'status' => 'planned',
+        ]);
+        ActivitySchedule::create([
+            'organization_unit_id' => $unit->id, 'title' => 'Program Bulan Depan', 'type' => 'meeting',
+            'scheduled_at' => '2026-12-03 19:00:00', 'status' => 'planned',
+        ]);
+
+        $viewer = $this->createUserWithGlobalPermission('view-activity-schedules');
+        $viewDashboard = Permission::firstOrCreate(['slug' => 'view-dashboard'], ['name' => 'View Dashboard', 'module' => 'dashboard', 'is_active' => true]);
+        $viewer->roles()->first()->permissions()->syncWithoutDetaching([$viewDashboard->id]);
+
+        $page = $this->actingAs($viewer)->get('/dashboard')->assertOk()->getContent();
+        $this->assertSame(3, substr_count($page, 'title="Jadwal Program: Kemah Generus"'));
+        $this->assertStringNotContainsString('Program Bulan Depan', $page);
+
+        $this->actingAs($viewer)->get('/dashboard?month=2026-11&date=2026-11-15')
+            ->assertOk()
+            ->assertSee('Bumi Perkemahan')
+            ->assertSee('Pelatihan');
+
+        $outsider = $this->createUserWithGlobalPermission('manage-learning-sessions');
+        $this->actingAs($outsider)->get('/dashboard')->assertOk()->assertDontSee('Kemah Generus');
     }
 
     private function createUserWithGlobalPermission(string $permissionSlug): User
