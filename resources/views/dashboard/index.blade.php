@@ -232,9 +232,9 @@
                             $levelBandByName[$levelName] = $levelBandColors[count($levelBandByName) % 2];
                         }
                     @endphp
-                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <div class="max-h-[70vh] overflow-auto rounded-xl border border-slate-200">
                         <table class="min-w-full text-left text-sm">
-                            <thead class="text-xs uppercase tracking-wide">
+                            <thead class="sticky top-0 z-10 text-xs uppercase tracking-wide shadow-sm">
                                 <tr class="bg-slate-100 text-slate-600">
                                     <th rowspan="2" class="py-3 pl-4 pr-4 align-bottom font-bold">No</th>
                                     <th rowspan="2" class="py-3 pr-4 align-bottom font-bold">Desa</th>

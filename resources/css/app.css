@@ -154,7 +154,7 @@
         padding-top: 0.6rem !important;
     }
 
-    .data-table td[colspan] {
+    .data-table td[colspan]:not([data-label]) {
         display: block;
         text-align: center;
     }

@@ -13,8 +13,8 @@
     <div class="grid gap-6">
         <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
             <h2 class="text-xl font-semibold mb-4">Daftar Materi</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Kategori</th>
@@ -30,12 +30,12 @@
                     <tbody>
                         @forelse($materials as $material)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $material->materialChapter->materialCategory->name }}</td>
-                                <td class="py-3 pr-4">{{ $material->materialChapter->name }}</td>
-                                <td class="py-3 pr-4">{{ $material->title }}</td>
-                                <td class="py-3 pr-4">{{ $material->code }}</td>
+                                <td class="py-3 pr-4" data-label="Kategori">{{ $material->materialChapter->materialCategory->name }}</td>
+                                <td class="py-3 pr-4" data-label="Bab">{{ $material->materialChapter->name }}</td>
+                                <td class="py-3 pr-4" data-primary>{{ $material->title }}</td>
+                                <td class="py-3 pr-4" data-label="Kode">{{ $material->code }}</td>
                                 @if (\App\Support\Access::can('manage-learning-materials'))
-                                    <td class="py-3 pr-4" colspan="2">
+                                    <td class="py-3 pr-4" colspan="2" data-label="Jenis">
                                         <form method="POST" action="{{ route('material-classifications.update', $material) }}" class="flex items-center justify-end gap-2">
                                             @csrf
                                             @method('PUT')
@@ -49,7 +49,7 @@
                                         </form>
                                     </td>
                                 @else
-                                    <td class="py-3 pr-4">{{ $categories[$material->jenis] ?? '-' }}</td>
+                                    <td class="py-3 pr-4" data-label="Jenis">{{ $categories[$material->jenis] ?? '-' }}</td>
                                 @endif
                             </tr>
                         @empty

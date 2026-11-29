@@ -42,8 +42,8 @@
         <form method="POST" action="{{ route('learning-sessions.attendance.update', $session) }}">
             @csrf
             @method('PUT')
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Generus</th>
@@ -57,19 +57,19 @@
                         @forelse ($roster as $generus)
                             @php($current = old("attendance.{$generus->id}.status", $recorded[$generus->id]->status ?? ''))
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4 font-medium text-slate-900">{{ $generus->full_name }}</td>
+                                <td class="py-3 pr-4 font-medium text-slate-900" data-primary>{{ $generus->full_name }}</td>
                                 @foreach ($statuses as $value => $label)
-                                    <td class="py-3 pr-4 text-center">
+                                    <td class="py-3 pr-4 text-center" data-label="{{ $label }}">
                                         <input type="radio" name="attendance[{{ $generus->id }}][status]" value="{{ $value }}" aria-label="{{ $label }} {{ $generus->full_name }}" @checked($current === $value)>
                                     </td>
                                 @endforeach
-                                <td class="py-3">
+                                <td class="py-3" data-label="Catatan">
                                     <input type="text" name="attendance[{{ $generus->id }}][notes]" value="{{ old("attendance.{$generus->id}.notes", $recorded[$generus->id]->notes ?? '') }}" maxlength="1000" class="w-full min-w-40 rounded-lg border border-slate-300 px-3 py-1.5">
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="{{ count($statuses) + 2 }}" class="py-6 text-center text-slate-500">Tidak ada generus aktif yang dapat Anda isi untuk sesi ini.</td>
+                                <td colspan="{{ count($statuses) + 2 }}" class="py-4"><x-empty-state title="Tidak ada generus aktif yang dapat Anda isi untuk sesi ini." class="border-none bg-transparent" /></td>
                             </tr>
                         @endforelse
                     </tbody>
