@@ -10,12 +10,6 @@
 @endphp
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Master Data</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Kelas</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola daftar kelas untuk pilihan Kelas Sekolah dan Kelas KBM pada data generus. Setiap kelas harus dikaitkan dengan satu jenjang.</p>
-    </div>
-
     @if ($levels->isEmpty() && \App\Support\Access::can('manage-master-data'))
         <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">
             Belum ada jenjang aktif. <a href="{{ route('master-data.levels.index') }}" class="font-semibold underline">Tambahkan jenjang</a> terlebih dahulu sebelum membuat kelas.

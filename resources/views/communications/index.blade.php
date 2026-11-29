@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Komunikasi / Pesan')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Komunikasi</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Komunikasi</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola pengiriman pesan terkait program pelatihan.</p>
-    </div>
-
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('communications.export'), 'importUrl' => \App\Support\Access::can('manage-communication') ? route('communications.import') : null])
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">

@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Manajemen Pengguna / Persetujuan Pendaftaran')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Manajemen Pengguna</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Persetujuan Pendaftaran</h2>
-        <p class="mt-2 text-sm text-slate-500">Pendaftaran mandiri yang menunggu persetujuan Anda, sesuai peran dan cakupan Anda sendiri.</p>
-    </div>
-
     <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 class="text-lg font-bold text-slate-950">Menunggu Persetujuan</h2>
         <p class="mt-1 text-sm text-slate-500">{{ $users->total() }} pendaftaran menunggu.</p>

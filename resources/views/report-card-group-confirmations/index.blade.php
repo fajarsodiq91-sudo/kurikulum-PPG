@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Rapor / Konfirmasi Kelompok')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Pelaksana Kelompok</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Konfirmasi Kenaikan Kelas</h2>
-        <p class="mt-2 text-sm text-slate-500">PPG Daerah telah mengonfirmasi penerbitan rapor semester ini. Tandai generus yang tinggal kelas di kelompok Anda sebelum rapor terbit — generus yang tidak ditandai otomatis naik kelas.</p>
-    </div>
-
     @if (session('success'))
         <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success') }}</div>
     @endif

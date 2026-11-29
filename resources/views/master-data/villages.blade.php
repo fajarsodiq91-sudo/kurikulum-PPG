@@ -10,12 +10,6 @@
 @endphp
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Master Data</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Desa</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola desa yang berada di wilayah Karawang Timur.</p>
-    </div>
-
     @if (\App\Support\Access::can('manage-master-data'))
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('master-data.export', 'villages'), 'importUrl' => route('master-data.import', 'villages')])
     @endif

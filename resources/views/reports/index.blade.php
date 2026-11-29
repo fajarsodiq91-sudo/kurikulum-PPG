@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Laporan')
 
 @section('content')
-    <div class="mb-8">
-        <p class="text-sm font-semibold text-amber-600">Laporan</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Ringkasan Program PPG</h2>
-        <p class="mt-2 text-sm text-slate-500">Pantau ringkasan capaian dan jadwal pelatihan terbaru.</p>
-    </div>
-
             <div class="mb-8 grid gap-4 md:grid-cols-3">
                 <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
                     <p class="text-sm text-slate-500">Generus</p>

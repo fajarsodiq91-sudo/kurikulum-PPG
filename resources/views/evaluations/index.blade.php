@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Evaluasi / Daftar Evaluasi')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Evaluasi</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Evaluasi</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola penilaian dan ujian pembelajaran.</p>
-    </div>
-
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('evaluations.export'), 'importUrl' => \App\Support\Access::can('manage-evaluations') ? route('evaluations.import') : null])
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">

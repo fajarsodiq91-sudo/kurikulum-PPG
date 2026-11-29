@@ -9,13 +9,6 @@
         $formShouldOpen = $errors->any();
     @endphp
 
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Kurikulum</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Download File</h2>
-            <p class="mt-2 text-sm text-slate-500">Kumpulan link file yang dapat diunduh oleh pengguna.</p>
-        </div>
-    </div>
 
     <x-filter-bar :action="route('download-files.index')" search-placeholder="Cari judul file...">
         <x-slot:actions>

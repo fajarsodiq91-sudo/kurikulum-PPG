@@ -5,24 +5,19 @@
 @section('breadcrumb', 'KBM / Sesi KBM')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">KBM</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Jadwal KBM</h2>
-            <p class="mt-2 text-sm text-slate-500">Kelola sesi pembelajaran, pengajar, dan waktu pelaksanaan.</p>
-        </div>
-        <div class="flex flex-wrap gap-3">
-            @if (\App\Support\Access::can('manage-learning-attendance'))
-                <a href="{{ route('learning-sessions.today') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Mulai Sesi Hari Ini</a>
-            @endif
-            @if (\App\Support\Access::can('view-learning-sessions') || \App\Support\Access::can('manage-learning-sessions'))
-                <a href="{{ route('default-schedules.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Jadwal KBM Default</a>
-            @endif
-            @if (\App\Support\Access::can('manage-own-default-schedule'))
-                <a href="{{ route('group-default-schedules.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Jadwal KBM Default Kelompok</a>
-            @endif
-        </div>
+    @section('page-actions')
+    <div class="flex flex-wrap gap-3">
+        @if (\App\Support\Access::can('manage-learning-attendance'))
+            <a href="{{ route('learning-sessions.today') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Mulai Sesi Hari Ini</a>
+        @endif
+        @if (\App\Support\Access::can('view-learning-sessions') || \App\Support\Access::can('manage-learning-sessions'))
+            <a href="{{ route('default-schedules.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Jadwal KBM Default</a>
+        @endif
+        @if (\App\Support\Access::can('manage-own-default-schedule'))
+            <a href="{{ route('group-default-schedules.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Jadwal KBM Default Kelompok</a>
+        @endif
     </div>
+    @endsection
 
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('learning-sessions.export')])
 

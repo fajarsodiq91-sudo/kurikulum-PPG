@@ -5,16 +5,11 @@
 @section('breadcrumb', 'Pengaturan / Tampilan Landing Page')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Pengaturan</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tampilan Landing Page</h2>
-            <p class="mt-2 text-sm text-slate-500">Atur foto latar bagian atas halaman depan yang dilihat pengunjung sebelum login.</p>
-        </div>
-        <a href="{{ route('landing') }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            Lihat Landing Page
-        </a>
-    </div>
+    @section('page-actions')
+    <a href="{{ route('landing') }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+        Lihat Landing Page
+    </a>
+    @endsection
 
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <x-card>

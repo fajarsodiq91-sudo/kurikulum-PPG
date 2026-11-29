@@ -10,12 +10,6 @@
 @endphp
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Master Data</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Semester</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola semester pada setiap tahun akademik. Atur tanggal mulai &amp; selesai supaya sistem bisa mendeteksi otomatis semester &amp; tahun ajaran saat Anda mengatur jadwal KBM default.</p>
-    </div>
-
     @if (\App\Support\Access::can('manage-master-data'))
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('master-data.export', 'semesters'), 'importUrl' => route('master-data.import', 'semesters')])
     @endif

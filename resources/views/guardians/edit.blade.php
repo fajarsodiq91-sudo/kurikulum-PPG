@@ -5,13 +5,9 @@
 @section('breadcrumb', 'Orang Tua / Wali / Edit Wali')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Orang Tua / Wali</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Edit Wali</h2>
-        </div>
-        <a href="{{ route('guardians.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke data</a>
-    </div>
+    @section('page-actions')
+    <a href="{{ route('guardians.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke data</a>
+    @endsection
 
     <section class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="POST" action="{{ route('guardians.update', $guardian) }}">

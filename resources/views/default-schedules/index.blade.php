@@ -5,12 +5,6 @@
 @section('breadcrumb', 'KBM / Jadwal KBM Default')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">KBM</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Jadwal KBM Default</h2>
-        <p class="mt-2 text-sm text-slate-500">Pola hari &amp; jam KBM default per Jenjang. Tahun ajaran &amp; semester terdeteksi otomatis dari tanggal mulai yang Anda isi, berdasarkan periode semester yang diatur di Master Data &gt; Semester. Tanggal tertentu bisa diliburkan — kelompok tetap boleh melaksanakan KBM di luar jadwal ini.</p>
-    </div>
-
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="GET" action="{{ route('default-schedules.index') }}" class="flex flex-wrap items-end gap-4">
             <div>

@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Manajemen Pengguna / Data Wajah')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Manajemen Pengguna</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Wajah</h2>
-        <p class="mt-2 text-sm text-slate-500">Data wajah dipakai untuk login wajah. Foto yang diunggah lewat form generus atau guru diproses otomatis. Halaman ini melengkapi foto lama yang belum diproses.</p>
-    </div>
-
     <section class="max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
         data-face-backfill
         data-model-url="{{ asset('models/face-api') }}"

@@ -5,14 +5,9 @@
 @section('breadcrumb', 'Ujian / Input per Kelompok')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Ujian</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Input Nilai per Kelompok</h2>
-            <p class="mt-2 text-sm text-slate-500">Pilih kelompok, tahun ajaran, semester, dan tipe ujian, lalu isi nilai seluruh generus sekaligus.</p>
-        </div>
-        <a href="{{ route('ujians.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke daftar</a>
-    </div>
+    @section('page-actions')
+    <a href="{{ route('ujians.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke daftar</a>
+    @endsection
 
     <section class="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="GET" action="{{ route('ujians.batch') }}" class="grid gap-3 sm:grid-cols-4">

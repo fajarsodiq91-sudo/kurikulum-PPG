@@ -10,12 +10,6 @@
 @endphp
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Master Data</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Dapukan</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola daftar dapukan (jabatan/posisi) pada setiap peran organisasi. Dipakai saat seseorang mendaftar mandiri maupun saat admin menetapkan peran pengguna. Khusus peran Daerah, dapukan yang ditandai "Bisa menyetujui" adalah PH PPG — satu-satunya yang berhak menyetujui pendaftaran di tingkat Daerah.</p>
-    </div>
-
     @if (\App\Support\Access::can('manage-master-data'))
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('master-data.export', 'dapukans'), 'importUrl' => route('master-data.import', 'dapukans')])
     @endif

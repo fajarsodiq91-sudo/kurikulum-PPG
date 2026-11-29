@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Akun / Ajukan Dapukan Tambahan')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Akun</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Ajukan Dapukan Tambahan</h2>
-        <p class="mt-2 text-sm text-slate-500">Pilih peran tambahan di bawah peran Anda saat ini. Pengajuan ini akan menunggu persetujuan admin sebelum aktif.</p>
-    </div>
-
     <section class="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         @if ($errors->any())
             <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">

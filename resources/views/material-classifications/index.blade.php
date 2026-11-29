@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Kurikulum / Klasifikasi Materi')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Kurikulum</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Klasifikasi Materi</h2>
-        <p class="mt-2 text-sm text-slate-500">Tentukan jenis setiap materi: bacaan, hafalan, menulis, praktik ibadah, akhlaq, atau kemandirian.</p>
-    </div>
-
     <x-filter-bar :action="route('material-classifications.index')" search-placeholder="Cari judul atau kode materi...">
         <x-filter-select name="material_chapter_id" label="Bab" :options="$chapters" option-label="name" />
         <x-filter-select name="jenis" label="Jenis" :options="$categories" />

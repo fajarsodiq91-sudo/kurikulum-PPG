@@ -5,13 +5,6 @@
 @section('breadcrumb', 'Generus / Data Generus')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Generus</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Generus</h2>
-            <p class="mt-2 text-sm text-slate-500">Kelola identitas dan riwayat penempatan generus.</p>
-        </div>
-    </div>
 
     <x-filter-bar :action="route('generus.index')"
         :export-url="auth()->check() && \App\Support\Access::can('view-generus', 'manage-generus') ? route('generus.export') : null"

@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Organisasi / Penempatan')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Organisasi</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Penugasan & Tanggung Jawab</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola tugas guru dan unit organisasi.</p>
-    </div>
-
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('assignments.export'), 'importUrl' => \App\Support\Access::can('manage-assignments') ? route('assignments.import') : null])
 
     <div class="grid gap-6 lg:grid-cols-3">

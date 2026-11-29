@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Audit Tahunan')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Audit Tahunan</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Audit Tahunan</h2>
-        <p class="mt-2 text-sm text-slate-500">Ringkasan evaluasi perkembangan generus per tahun dan semester.</p>
-    </div>
-
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('annual-audits.export'), 'importUrl' => \App\Support\Access::can('manage-annual-audit') ? route('annual-audits.import') : null])
 
     <div class="grid gap-6 lg:grid-cols-3">

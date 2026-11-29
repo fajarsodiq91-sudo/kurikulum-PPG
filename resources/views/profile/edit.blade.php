@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Akun / Edit Profil')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Akun</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Edit Profil</h2>
-        <p class="mt-2 text-sm text-slate-500">Lengkapi foto dan nomor WhatsApp agar mudah dihubungi pengurus lain lewat bagan struktur organisasi.</p>
-    </div>
-
     <section class="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf

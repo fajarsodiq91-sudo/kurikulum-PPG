@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Akun / Ganti Password')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Akun</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Ganti Password</h2>
-        <p class="mt-2 text-sm text-slate-500">Password awal akun generus dan guru sama dengan nomor induk. Sebaiknya segera diganti.</p>
-    </div>
-
     <section class="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="POST" action="{{ route('password.update') }}" class="space-y-4">
             @csrf

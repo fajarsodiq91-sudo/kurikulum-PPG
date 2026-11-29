@@ -9,13 +9,6 @@
         $formShouldOpen = $errors->any();
     @endphp
 
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Kurikulum</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Bab Materi</h2>
-            <p class="mt-2 text-sm text-slate-500">Bab-bab di dalam setiap kategori materi.</p>
-        </div>
-    </div>
 
 
     <x-filter-bar :action="route('material-chapters.index')" :export-url="route('material-chapters.export')" :import-url="\App\Support\Access::can('manage-learning-materials') ? route('material-chapters.import') : null" search-placeholder="Cari nama atau kode bab...">

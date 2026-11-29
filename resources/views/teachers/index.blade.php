@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Guru / Data Guru')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Guru</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Guru</h2>
-        <p class="mt-2 text-sm text-slate-500">Kelola tenaga pendidik dan status keaktifan mereka.</p>
-    </div>
-
     <x-filter-bar :action="route('teachers.index')" :export-url="\App\Support\Access::can('manage-teachers') ? route('teachers.export') : null" :import-url="\App\Support\Access::can('manage-teachers') ? route('teachers.import') : null" search-placeholder="Cari nama atau no. induk...">
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
     </x-filter-bar>

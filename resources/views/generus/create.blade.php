@@ -5,14 +5,9 @@
 @section('breadcrumb', 'Generus / Tambah Generus')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Generus</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tambah Generus</h2>
-            <p class="mt-2 text-sm text-slate-500">Lengkapi identitas dan penempatan awal generus.</p>
-        </div>
-        <a href="{{ route('generus.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke data</a>
-    </div>
+    @section('page-actions')
+    <a href="{{ route('generus.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Kembali ke data</a>
+    @endsection
 
     <div class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 class="text-lg font-bold text-slate-950">Asal Generus</h3>

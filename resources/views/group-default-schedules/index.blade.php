@@ -5,12 +5,6 @@
 @section('breadcrumb', 'KBM / Jadwal KBM Default Kelompok')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">KBM Kelompok</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Jadwal KBM Default Kelompok</h2>
-        <p class="mt-2 text-sm text-slate-500">Pola hari &amp; jam KBM default milik kelompok Anda sendiri, per Jenjang. Tahun ajaran &amp; semester terdeteksi otomatis dari tanggal mulai yang Anda isi. Jadwal ini akan terlihat di kalender oleh Daerah, Desa Anda, dan kelompok Anda sendiri.</p>
-    </div>
-
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         @if ($levels->count() === 1)
             <p class="text-sm text-slate-600">Jenjang kelas Anda: <span class="font-semibold text-slate-950">{{ $levels->first()->name }}</span></p>

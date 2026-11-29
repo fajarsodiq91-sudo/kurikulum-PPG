@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Munaqosah / Jadwal Semester')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">PPG Daerah</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Jadwal Munaqosah Semester</h2>
-        <p class="mt-2 text-sm text-slate-500">Buka jadwal munaqosah semester per kelas KBM: kapan dilaksanakan dan materi apa saja yang diujikan. Kelompok hanya bisa mengisi nilai munaqosah semester untuk kelas yang jadwalnya sudah dibuka di sini.</p>
-    </div>
-
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="GET" action="{{ route('munaqosah-schedules.index') }}" class="flex flex-wrap items-end gap-4">
             <div>

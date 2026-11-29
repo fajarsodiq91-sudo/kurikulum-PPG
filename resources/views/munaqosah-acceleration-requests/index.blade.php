@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Munaqosah / Akselerasi')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Munaqosah</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Akselerasi Munaqosah</h2>
-        <p class="mt-2 text-sm text-slate-500">Pengajuan munaqosah akselerasi untuk generus yang naik kelas KBM di luar jadwal semester reguler. Diajukan Pelaksana PPG Kelompok, disetujui Perwakilan PPG Desa atau PPG Daerah.</p>
-    </div>
-
     @if (session('success'))
         <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success') }}</div>
     @endif

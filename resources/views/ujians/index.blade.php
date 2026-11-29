@@ -5,18 +5,13 @@
 @section('breadcrumb', 'Ujian / Daftar Ujian')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Ujian</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Ujian</h2>
-            <p class="mt-2 text-sm text-slate-500">Kelola ulangan harian, mingguan, dan bulanan generus. Nilai rapor otomatis dihitung dari rata-rata nilai ujian ini dengan munaqosah pada semester yang sama.</p>
+    @section('page-actions')
+    @if (\App\Support\Access::can('manage-ujian'))
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('ujians.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Input Nilai per Kelompok</a>
         </div>
-        @if (\App\Support\Access::can('manage-ujian'))
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('ujians.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Input Nilai per Kelompok</a>
-            </div>
-        @endif
-    </div>
+    @endif
+    @endsection
 
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('ujians.export'), 'importUrl' => \App\Support\Access::can('manage-ujian') ? route('ujians.import') : null])
 

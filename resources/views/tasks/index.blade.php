@@ -29,23 +29,18 @@
         $notulenBuckets = $notulens->map(fn ($notulen) => $notulen->bucket ?: 'Tanpa Kategori')->unique()->sort()->values();
     @endphp
 
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Pengurus</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Papan Tugas &amp; Notulen</h2>
-            <p class="mt-2 text-sm text-slate-500">Catat dan pantau tugas atau action plan, serta notulen hasil musyawarah/rapat pengurus, sesuai hirarki kepengurusan.</p>
+    @section('page-actions')
+    @if (\App\Support\Access::can('manage-tasks'))
+        <div class="flex shrink-0 gap-2">
+            <button type="button" id="open-create-notulen" class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                + Tambah Notulen
+            </button>
+            <button type="button" id="open-create-task" class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                + Tambah Tugas
+            </button>
         </div>
-        @if (\App\Support\Access::can('manage-tasks'))
-            <div class="flex shrink-0 gap-2">
-                <button type="button" id="open-create-notulen" class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                    + Tambah Notulen
-                </button>
-                <button type="button" id="open-create-task" class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                    + Tambah Tugas
-                </button>
-            </div>
-        @endif
-    </div>
+    @endif
+    @endsection
 
     <div class="mb-6 inline-flex items-center gap-1 rounded-lg border border-slate-300 p-0.5 text-sm" role="group" aria-label="Tampilan Musyawaroh" data-musyawaroh-initial-view="{{ $notulenFormShouldOpen ? 'notulen' : 'tasks' }}">
         <button type="button" id="musyawaroh-view-tasks-btn" data-musyawaroh-view="tasks" class="rounded-md px-3 py-1.5 font-medium transition">Tugas</button>

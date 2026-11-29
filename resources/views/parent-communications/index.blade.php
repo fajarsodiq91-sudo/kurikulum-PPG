@@ -9,12 +9,6 @@
         $inputClass = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100';
     @endphp
 
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Orang Tua / Wali</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Komunikasi dengan Orang Tua</h2>
-        <p class="mt-2 text-sm text-slate-500">Catat komunikasi guru dengan orang tua atau wali per murid.</p>
-    </div>
-
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('parent-communications.export'), 'importUrl' => \App\Support\Access::can('manage-parent-communications') ? route('parent-communications.import') : null])
 
     <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">

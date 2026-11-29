@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Program Pembinaan / Pelaksanaan Program')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Program Pembinaan</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Pelaksanaan Kegiatan</h2>
-        <p class="mt-2 text-sm text-slate-500">Catat realisasi, kehadiran, dan hasil kegiatan.</p>
-    </div>
-
     @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('activity-executions.export'), 'importUrl' => \App\Support\Access::can('manage-activity-executions') ? route('activity-executions.import') : null])
 
     <div class="grid gap-6 lg:grid-cols-3">

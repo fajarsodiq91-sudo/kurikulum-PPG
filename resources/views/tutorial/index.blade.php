@@ -289,12 +289,6 @@
 @endphp
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Bantuan</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Tutorial Penggunaan Aplikasi</h2>
-        <p class="mt-2 text-sm text-slate-500">Panduan langkah demi langkah per menu dan fitur. Hanya menu yang tersedia untuk akun Anda yang ditampilkan.</p>
-    </div>
-
     <div class="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <aside class="lg:sticky lg:top-4 lg:self-start">
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">

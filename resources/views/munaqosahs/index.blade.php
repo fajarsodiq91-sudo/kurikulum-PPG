@@ -5,18 +5,13 @@
 @section('breadcrumb', 'Munaqosah / Daftar Munaqosah')
 
 @section('content')
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Munaqosah</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Munaqosah</h2>
-            <p class="mt-2 text-sm text-slate-500">Kelola evaluasi dan ujian akhir semester generus.</p>
+    @section('page-actions')
+    @if (\App\Support\Access::can('manage-munaqosah'))
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('munaqosahs.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Input Nilai per Kelompok</a>
         </div>
-        @if (\App\Support\Access::can('manage-munaqosah'))
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('munaqosahs.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Input Nilai per Kelompok</a>
-            </div>
-        @endif
-    </div>
+    @endif
+    @endsection
 
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('munaqosahs.export'), 'importUrl' => \App\Support\Access::can('manage-munaqosah') ? route('munaqosahs.import') : null])
 

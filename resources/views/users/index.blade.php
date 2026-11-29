@@ -9,13 +9,6 @@
         $formShouldOpen = $errors->any();
     @endphp
 
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-            <p class="text-sm font-semibold text-amber-600">Manajemen Pengguna</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Pengguna</h2>
-            <p class="mt-2 text-sm text-slate-500">Kelola akun, status aktif, dan peran pengguna pada sistem.</p>
-        </div>
-    </div>
 
 
     <x-filter-bar :action="route('users.index')" :export-url="route('users.export')" :import-url="route('users.import')" search-placeholder="Cari nama atau email...">

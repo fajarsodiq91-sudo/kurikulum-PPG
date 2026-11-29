@@ -5,12 +5,6 @@
 @section('breadcrumb', 'Evaluasi / Skor Evaluasi')
 
 @section('content')
-    <div class="mb-6">
-        <p class="text-sm font-semibold text-amber-600">Evaluasi</p>
-        <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Skor Evaluasi</h2>
-        <p class="mt-2 text-sm text-slate-500">Input skor dan grade generus per evaluasi.</p>
-    </div>
-
         @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('evaluation-scores.export'), 'importUrl' => \App\Support\Access::can('manage-evaluations') ? route('evaluation-scores.import') : null])
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
