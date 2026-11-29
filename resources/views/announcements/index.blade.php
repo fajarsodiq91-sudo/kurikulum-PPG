@@ -14,7 +14,7 @@
                 <form method="POST" action="{{ route('announcements.store') }}" enctype="multipart/form-data" class="mt-4">
                     @csrf
                     @include('announcements.partials.fields')
-                    <button type="submit" class="mt-2 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Publikasikan</button>
+                    <button type="submit" class="mt-2 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Publikasikan</button>
                 </form>
             </div>
         @endif

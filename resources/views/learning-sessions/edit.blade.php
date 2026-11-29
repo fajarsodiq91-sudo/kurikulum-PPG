@@ -67,7 +67,7 @@
                 <label class="block text-sm font-medium mb-2" for="notes">Catatan</label>
                 <textarea id="notes" name="notes" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ old('notes', $session->notes) }}</textarea>
             </div>
-            <button type="submit" class="w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Simpan</button>
+            <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Simpan</button>
         </form>
     </section>
 @endsection

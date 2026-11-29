@@ -8,7 +8,7 @@
     @section('page-actions')
     <div class="flex flex-wrap gap-3">
         @if (\App\Support\Access::can('manage-learning-attendance'))
-            <a href="{{ route('learning-sessions.today') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Mulai Sesi Hari Ini</a>
+            <a href="{{ route('learning-sessions.today') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Mulai Sesi Hari Ini</a>
         @endif
         @if (\App\Support\Access::can('view-learning-sessions') || \App\Support\Access::can('manage-learning-sessions'))
             <a href="{{ route('default-schedules.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Jadwal KBM Default</a>

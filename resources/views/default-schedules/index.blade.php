@@ -16,7 +16,7 @@
                     @endforeach
                 </select>
             </div>
-            <button type="submit" class="rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Tampilkan</button>
+            <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Tampilkan</button>
         </form>
     </section>
 
@@ -118,7 +118,7 @@
                                     <label class="block text-sm font-medium mb-2" for="reason_{{ $schedule->id }}">Keterangan (opsional)</label>
                                     <input id="reason_{{ $schedule->id }}" name="reason" type="text" class="rounded-lg border border-slate-300 px-3 py-2">
                                 </div>
-                                <button type="submit" class="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-500">Tambah Libur</button>
+                                <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Tambah Libur</button>
                             </form>
 
                             <div class="mt-4 overflow-auto sm:max-h-[70vh]">

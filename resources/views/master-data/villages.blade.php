@@ -48,7 +48,7 @@
                             <input type="checkbox" name="is_active" value="1" @checked($village->is_active)>
                             Aktif
                         </label>
-                        <button class="mt-3 block rounded-lg bg-brand-950 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">Simpan Perubahan</button>
+                        <button class="mt-3 block rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Simpan Perubahan</button>
                     </form>
                     <form method="POST" action="{{ route('master-data.villages.destroy', $village) }}" class="mt-2" onsubmit="return confirm(@js('Hapus desa '.$village->name.'? Tindakan ini tidak dapat dibatalkan.'))">
                         @csrf

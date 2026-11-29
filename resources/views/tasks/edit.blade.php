@@ -70,7 +70,7 @@
                 <p class="mt-1 text-xs text-slate-500">Setiap anggota tim yang dipilih akan menerima tugas ini. Pilih minimal satu orang atau satu tim.</p>
             </div>
 
-            <button type="submit" class="mt-2 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Simpan Perubahan</button>
+            <button type="submit" class="mt-2 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Simpan Perubahan</button>
         </form>
 
         @if ($task->isDeletableBy(auth()->user()))

@@ -8,7 +8,7 @@
     @section('page-actions')
     @if (\App\Support\Access::can('manage-ujian'))
         <div class="flex flex-wrap gap-3">
-            <a href="{{ route('ujians.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Input Nilai per Kelompok</a>
+            <a href="{{ route('ujians.batch') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Input Nilai per Kelompok</a>
         </div>
     @endif
     @endsection

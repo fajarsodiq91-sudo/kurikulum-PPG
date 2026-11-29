@@ -70,7 +70,7 @@
                     </select>
                 </div>
 
-                <button type="submit" class="w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">
+                <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
                     Ajukan Peran Tambahan
                 </button>
             </form>

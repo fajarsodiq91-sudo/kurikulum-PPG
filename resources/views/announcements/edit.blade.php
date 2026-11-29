@@ -15,7 +15,7 @@
             @method('PUT')
             @include('announcements.partials.fields')
 
-            <button type="submit" class="mt-2 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Simpan Perubahan</button>
+            <button type="submit" class="mt-2 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Simpan Perubahan</button>
         </form>
 
         <form method="POST" action="{{ route('announcements.destroy', $announcement) }}" class="mt-4 border-t border-slate-100 pt-4" onsubmit="return confirm(@js('Hapus berita '.$announcement->title.'? Tindakan ini tidak dapat dibatalkan.'))">

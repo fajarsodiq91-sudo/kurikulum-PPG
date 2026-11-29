@@ -15,7 +15,7 @@
             @method('PUT')
             @include('munaqosahs.partials.fields')
 
-            <button type="submit" class="mt-6 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Simpan Perubahan</button>
+            <button type="submit" class="mt-6 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">Simpan Perubahan</button>
         </form>
 
         <form method="POST" action="{{ route('munaqosahs.destroy', $munaqosah) }}" class="mt-4 border-t border-slate-100 pt-4" onsubmit="return confirm(@js('Hapus munaqosah '.($munaqosah->generus?->full_name ?? '').'? Tindakan ini tidak dapat dibatalkan.'))">

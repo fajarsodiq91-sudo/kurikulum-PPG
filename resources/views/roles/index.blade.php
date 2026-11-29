@@ -45,7 +45,7 @@
                 @csrf
                 @include('roles.partials.fields', ['role' => null])
 
-                <button type="submit" class="mt-6 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">
+                <button type="submit" class="mt-6 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
                     Simpan Peran
                 </button>
             </form>

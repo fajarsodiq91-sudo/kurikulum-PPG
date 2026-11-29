@@ -53,7 +53,7 @@
             </div>
         @endif
 
-        <button type="submit" data-filter-submit class="h-11 rounded-lg bg-brand-950 px-4 text-sm font-semibold text-white transition hover:bg-brand-800">Terapkan</button>
+        <button type="submit" data-filter-submit class="h-11 rounded-lg bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700">Terapkan</button>
         <a href="{{ $action }}" data-filter-reset class="inline-flex h-11 items-center rounded-lg px-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800">Reset</a>
     </div>
 

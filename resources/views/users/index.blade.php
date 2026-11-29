@@ -13,7 +13,7 @@
 
     <x-filter-bar :action="route('users.index')" :export-url="route('users.export')" :import-url="route('users.import')" search-placeholder="Cari nama atau email...">
         <x-slot:actions>
-            <button type="button" id="open-create-user" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+            <button type="button" id="open-create-user" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
                 + Tambah Pengguna
             </button>
         </x-slot:actions>
@@ -34,7 +34,7 @@
                     @csrf
                     @include('users.partials.fields', ['user' => null])
 
-                    <button type="submit" class="mt-6 w-full rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">
+                    <button type="submit" class="mt-6 w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">
                         Simpan Pengguna
                     </button>
                 </form>

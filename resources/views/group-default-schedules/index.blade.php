@@ -8,7 +8,7 @@
     <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         @if ($levels->count() === 1)
             <p class="text-sm text-slate-600">Jenjang kelas Anda: <span class="font-semibold text-slate-950">{{ $levels->first()->name }}</span></p>
-            <a href="{{ route('group-default-schedules.index', ['level_id' => $levels->first()->id]) }}" class="mt-2 inline-block rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Tampilkan</a>
+            <a href="{{ route('group-default-schedules.index', ['level_id' => $levels->first()->id]) }}" class="mt-2 inline-block rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Tampilkan</a>
         @else
             <form method="GET" action="{{ route('group-default-schedules.index') }}" class="flex flex-wrap items-end gap-4">
                 <div>
@@ -20,7 +20,7 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">Tampilkan</button>
+                <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Tampilkan</button>
             </form>
         @endif
     </section>
@@ -120,7 +120,7 @@
                                 <label class="block text-sm font-medium mb-2" for="reason_{{ $schedule->id }}">Keterangan (opsional)</label>
                                 <input id="reason_{{ $schedule->id }}" name="reason" type="text" class="rounded-lg border border-slate-300 px-3 py-2">
                             </div>
-                            <button type="submit" class="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-500">Tambah Libur</button>
+                            <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Tambah Libur</button>
                         </form>
 
                         <div class="mt-4 overflow-auto sm:max-h-[70vh]">

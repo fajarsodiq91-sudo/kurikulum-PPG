@@ -12,7 +12,7 @@
         spreadsheet-info="Export database generus ke XLSX. Untuk import, gunakan file XLSX hasil export aplikasi ini agar kode master wilayah dapat dipetakan dengan benar." search-placeholder="Cari nama atau nomor induk...">
         <x-slot:actions>
             @if (auth()->check() && \App\Support\Access::can('manage-generus'))
-                <a href="{{ route('generus.create') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">+ Tambah Generus</a>
+                <a href="{{ route('generus.create') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Generus</a>
             @endif
         </x-slot:actions>
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'pindah_sambung' => 'Pindah Sambung', 'married' => 'Sudah Menikah']" />
