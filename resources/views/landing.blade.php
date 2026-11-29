@@ -28,9 +28,14 @@
                     <p class="text-[11px] leading-tight text-slate-500">Karawang Timur</p>
                 </div>
             </div>
-            <a href="{{ route('login') }}" class="inline-flex items-center rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
-                Masuk
-            </a>
+            <nav class="flex items-center gap-1 sm:gap-2" aria-label="Navigasi utama">
+                <a href="#kalender" class="hidden rounded-md px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 md:inline-flex">Kalender</a>
+                <a href="{{ route('tutorial') }}" class="hidden rounded-md px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline-flex">Panduan</a>
+                <a href="{{ route('login.google') }}" class="inline-flex items-center rounded-md border border-brand-200 px-3 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 sm:px-4">Daftar</a>
+                <a href="{{ route('login') }}" class="inline-flex items-center rounded-md bg-brand-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 sm:px-4">
+                    Masuk
+                </a>
+            </nav>
         </div>
     </header>
 
@@ -259,12 +264,51 @@
 
         <section class="relative overflow-hidden border-t border-slate-200 py-16 sm:py-24">
             <div data-parallax data-speed="0.2" class="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-50 blur-3xl"></div>
-            <div data-reveal class="relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-                <h2 class="text-2xl font-bold text-slate-900 sm:text-3xl">Siap Memulai?</h2>
-                <p class="mt-3 text-slate-600">Masuk menggunakan akun yang telah diberikan oleh pengurus untuk mengakses sistem.</p>
-                <a href="{{ route('login') }}" class="mt-6 inline-flex items-center rounded-md bg-brand-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
-                    Masuk ke Sistem
-                </a>
+            <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+                <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Siap Memulai?</h2>
+                <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Pilih langkah yang sesuai dengan Anda.</p>
+
+                <div class="mt-10 grid gap-4 md:grid-cols-3">
+                    @foreach ([
+                        [
+                            'title' => 'Sudah punya akun',
+                            'desc' => 'Masuk dengan email atau nomor induk, akun Google, kartu RFID, maupun scan wajah.',
+                            'href' => route('login'),
+                            'cta' => 'Masuk ke Sistem',
+                            'primary' => true,
+                            'icon' => 'M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l3 3m0 0-3 3m3-3H2.25',
+                        ],
+                        [
+                            'title' => 'Belum punya akun',
+                            'desc' => 'Daftar memakai akun Google Anda, lengkapi data singkat, lalu tunggu persetujuan admin sebelum akun bisa dipakai.',
+                            'href' => route('login.google'),
+                            'cta' => 'Daftar dengan Google',
+                            'primary' => false,
+                            'icon' => 'M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z',
+                        ],
+                        [
+                            'title' => 'Ingin tahu caranya',
+                            'desc' => 'Baca panduan langkah demi langkah penggunaan aplikasi, bisa dibuka tanpa login.',
+                            'href' => route('tutorial'),
+                            'cta' => 'Buka Panduan',
+                            'primary' => false,
+                            'icon' => 'M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25',
+                        ],
+                    ] as $i => $step)
+                        <div data-reveal style="transition-delay: {{ $i * 80 }}ms" @class(['flex flex-col rounded-2xl border p-6 text-center shadow-sm', 'border-brand-200 bg-brand-50/60' => $step['primary'], 'border-slate-200 bg-white' => ! $step['primary']])>
+                            <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-600 shadow-sm ring-1 ring-brand-100">
+                                <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $step['icon'] }}" /></svg>
+                            </span>
+                            <h3 class="mt-4 font-semibold text-slate-900">{{ $step['title'] }}</h3>
+                            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{{ $step['desc'] }}</p>
+                            <a href="{{ $step['href'] }}" @class([
+                                'mt-5 inline-flex items-center justify-center rounded-md px-5 py-2.5 text-sm font-semibold transition',
+                                'bg-brand-600 text-white shadow-sm hover:bg-brand-700' => $step['primary'],
+                                'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50' => ! $step['primary'],
+                            ])>{{ $step['cta'] }}</a>
+                        </div>
+                    @endforeach
+                </div>
             </div>
         </section>
     </main>

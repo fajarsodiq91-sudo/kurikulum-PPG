@@ -117,6 +117,17 @@ class LandingPageTest extends TestCase
             ->assertDontSee('Berita Internal');
     }
 
+    public function test_landing_page_links_to_the_guide_and_the_google_sign_up_flow(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('href="'.route('tutorial').'"', false)
+            ->assertSee('href="'.route('login.google').'"', false)
+            ->assertSee('Daftar dengan Google');
+
+        $this->get(route('tutorial'))->assertOk();
+    }
+
     public function test_authenticated_users_are_redirected_to_the_dashboard(): void
     {
         $this->actingAs(User::factory()->create())
