@@ -6,11 +6,11 @@
     $dateClassFor = fn ($dayOfWeek) => in_array($dayOfWeek, [0, 6], true) ? 'text-rose-600' : 'text-slate-900';
 @endphp
 
-<x-card>
+<x-card padding="p-4 sm:p-5">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <p class="text-sm font-semibold text-amber-600">Kalender KBM</p>
-            <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">{{ $calendarMonth->translatedFormat('F Y') }}</h2>
+            <h2 class="mt-0.5 text-xl font-bold tracking-tight text-slate-950">{{ $calendarMonth->translatedFormat('F Y') }}</h2>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('dashboard') }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Hari Ini</a>
@@ -43,7 +43,7 @@
         </div>
     @endif
 
-    <p class="mt-2 text-sm text-slate-500">
+    <p class="mt-1.5 text-xs text-slate-500">
         @if ($calendarGroupId)
             Jadwal KBM {{ $calendarGroups->firstWhere('id', $calendarGroupId)?->name }}: jenjang yang sudah punya jadwal kelompok menggantikan jadwal Daerah, jenjang lainnya tetap memakai jadwal Daerah.
             @if ($canManageOwnDefaultSchedule)
@@ -58,7 +58,7 @@
         Klik tanggal untuk melihat agenda &amp; menambah event/musyawaroh.
     </p>
 
-    <div class="mt-5 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
+    <div class="mt-3 grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
         @foreach ($dayLabels as $i => $label)
             <div class="px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wide {{ $headerClassFor($i) }}">
                 <span class="sm:hidden">{{ mb_substr($label, 0, 3) }}</span><span class="hidden sm:inline">{{ $label }}</span>
@@ -121,7 +121,7 @@
                         'title' => 'Jadwal Program: '.$program->title,
                         'holiday' => false,
                     ]));
-                $maxVisibleBadges = 3;
+                $maxVisibleBadges = 2;
                 $visibleBadges = $dayBadges->take($maxVisibleBadges);
                 $hiddenBadgeCount = max(0, $dayBadges->count() - $maxVisibleBadges);
                 $cellBg = match (true) {
@@ -129,7 +129,7 @@
                     $day->isToday() => 'bg-brand-50',
                     default => 'bg-white',
                 };
-                $cellClasses = 'relative flex min-h-[4.5rem] flex-col items-start gap-1 p-1.5 sm:min-h-[5.75rem] '.$cellBg
+                $cellClasses = 'relative flex min-h-[3.25rem] flex-col items-start gap-0.5 p-1 sm:min-h-[4.25rem] '.$cellBg
                     .($isSelected ? ' ring-2 ring-inset ring-brand-600' : '');
             @endphp
 
@@ -144,7 +144,7 @@
                 @if ($hasHoliday)
                     <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-rose-600" title="Ada jadwal libur"></span>
                 @endif
-                <span class="flex h-6 w-6 items-center justify-center rounded-full text-sm {{ $day->isToday() ? 'bg-brand-600 font-bold text-white shadow-sm shadow-brand-600/30' : ($isCurrentMonth ? 'font-medium '.$dateClassFor($i) : 'font-medium text-slate-300') }}">
+                <span class="flex h-5 w-5 items-center justify-center rounded-full text-xs sm:h-6 sm:w-6 sm:text-sm {{ $day->isToday() ? 'bg-brand-600 font-bold text-white shadow-sm shadow-brand-600/30' : ($isCurrentMonth ? 'font-medium '.$dateClassFor($i) : 'font-medium text-slate-300') }}">
                     {{ $day->day }}
                 </span>
                 @if ($dayBadges->isNotEmpty())

@@ -59,10 +59,10 @@
             ['label' => 'Munaqosah', 'value' => $munaqosahCount, 'badge' => 'bg-amber-50 text-amber-600', 'accent' => 'bg-amber-500', 'icon' => 'check-badge'],
             ['label' => 'Pelatihan Aktif', 'value' => $trainingCount, 'badge' => 'bg-amber-50 text-amber-600', 'accent' => 'bg-amber-500', 'icon' => 'bolt'],
         ] as $card)
-            <x-card padding="p-4" class="relative overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
+            <x-card padding="p-3" class="relative overflow-hidden transition hover:-translate-y-0.5 hover:shadow-md">
                 <span class="absolute inset-x-0 top-0 h-1 {{ $card['accent'] }}"></span>
-                <div class="flex flex-col gap-3">
-                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg {{ $card['badge'] }}">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $card['badge'] }}">
                         @switch($card['icon'])
                             @case('group')
                                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19.25a5.5 5.5 0 0 1 11 0"/><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 14.5c2.761 0 5.5 1.5 5.5 4.75"/></svg>
@@ -88,8 +88,8 @@
                         @endswitch
                     </div>
                     <div class="min-w-0">
-                        <p class="text-2xl font-bold leading-tight tracking-tight text-slate-950" data-count-to="{{ $card['value'] }}">{{ number_format($card['value'], 0, ',', '.') }}</p>
-                        <p class="mt-0.5 truncate text-xs font-medium text-slate-500">{{ $card['label'] }}</p>
+                        <p class="text-xl font-bold leading-tight tracking-tight text-slate-950" data-count-to="{{ $card['value'] }}">{{ number_format($card['value'], 0, ',', '.') }}</p>
+                        <p class="truncate text-xs font-medium text-slate-500">{{ $card['label'] }}</p>
                     </div>
                 </div>
             </x-card>
@@ -132,14 +132,15 @@
     <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         @include('dashboard.partials.calendar')
 
-        <div class="flex flex-col gap-6">
-            <x-card>
+        <div class="relative xl:h-full">
+        <div class="flex flex-col gap-4 xl:absolute xl:inset-0">
+            <x-card padding="p-4" class="flex min-h-0 flex-col xl:flex-1">
                 <h2 class="font-bold text-slate-950">Sesi KBM mendatang</h2>
                 @if ($upcomingSessions->isNotEmpty())
-                    <ul class="mt-5 space-y-3">
+                    <ul class="-mr-2 mt-3 min-h-0 space-y-2 overflow-y-auto pr-2">
                         @foreach ($upcomingSessions as $session)
-                            <li class="flex items-start gap-3 rounded-xl border border-slate-200 p-3">
-                                <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                            <li class="flex items-start gap-2.5 rounded-lg border border-slate-200 p-2.5">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
                                 </span>
                                 <div class="min-w-0">
@@ -151,54 +152,50 @@
                         @endforeach
                     </ul>
                 @else
-                    <x-empty-state class="mt-5" title="Belum ada sesi terjadwal" description="Sesi KBM yang dijadwalkan akan tampil di sini." />
+                    <x-empty-state class="mt-3 !py-5" title="Belum ada sesi terjadwal" description="Sesi KBM yang dijadwalkan akan tampil di sini." />
                 @endif
             </x-card>
 
-            <x-card>
-                <div class="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 class="font-bold text-slate-950">Akses cepat</h2>
-                        <p class="mt-1 text-sm text-slate-500">Buka modul yang paling sering digunakan.</p>
-                    </div>
-                </div>
-                <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+            <x-card padding="p-4" class="shrink-0">
+                <h2 class="font-bold text-slate-950">Akses cepat</h2>
+                <div class="mt-3 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-1">
                     @if (\App\Support\Access::can('manage-generus'))
-                        <a href="{{ route('generus.index') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19.25a5.5 5.5 0 0 1 11 0"/><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 14.5c2.761 0 5.5 1.5 5.5 4.75"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Data Generus</span><span class="mt-1 block text-xs text-slate-500">Lihat, import, dan export database generus</span></span>
+                        <a href="{{ route('generus.index') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.5 19.25a5.5 5.5 0 0 1 11 0"/><path stroke-linecap="round" stroke-linejoin="round" d="M14.5 14.5c2.761 0 5.5 1.5 5.5 4.75"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Lihat, import, dan export database generus">Data Generus</span>
                         </a>
-                        <a href="{{ route('generus.create') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.25a7.5 7.5 0 0 1 13.5-4.5M19.5 15v3m1.5-1.5h-3"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Tambah Generus</span><span class="mt-1 block text-xs text-slate-500">Daftarkan generus baru</span></span>
+                        <a href="{{ route('generus.create') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.25a7.5 7.5 0 0 1 13.5-4.5M19.5 15v3m1.5-1.5h-3"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Daftarkan generus baru">Tambah Generus</span>
                         </a>
                     @endif
                     @if (\App\Support\Access::can('manage-learning-sessions'))
-                        <a href="{{ route('learning-sessions.index') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Kelola Sesi KBM</span><span class="mt-1 block text-xs text-slate-500">Lihat dan buat sesi pembelajaran</span></span>
+                        <a href="{{ route('learning-sessions.index') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Lihat dan buat sesi pembelajaran">Kelola Sesi KBM</span>
                         </a>
                     @endif
                     @if (\App\Support\Access::can('manage-evaluations'))
-                        <a href="{{ route('evaluations.index') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75h6a1.5 1.5 0 0 1 1.5 1.5v.75h-9v-.75A1.5 1.5 0 0 1 9 3.75Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 6h9a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-12A1.5 1.5 0 0 1 7.5 6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 13.5 2.25 2.25L15 11.25"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Input Evaluasi</span><span class="mt-1 block text-xs text-slate-500">Catat evaluasi pembinaan</span></span>
+                        <a href="{{ route('evaluations.index') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3.75h6a1.5 1.5 0 0 1 1.5 1.5v.75h-9v-.75A1.5 1.5 0 0 1 9 3.75Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 6h9a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-12A1.5 1.5 0 0 1 7.5 6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 13.5 2.25 2.25L15 11.25"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Catat evaluasi pembinaan">Input Evaluasi</span>
                         </a>
                     @endif
                     @if (\App\Support\Access::can('view-reports'))
-                        <a href="{{ route('reports.index') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20.25h18M6 20.25v-6M12 20.25v-10.5M18 20.25V6"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Lihat Laporan</span><span class="mt-1 block text-xs text-slate-500">Buka ringkasan pelaporan</span></span>
+                        <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20.25h18M6 20.25v-6M12 20.25v-10.5M18 20.25V6"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Buka ringkasan pelaporan">Lihat Laporan</span>
                         </a>
                     @endif
                     @if (\App\Support\Access::can('view-master-data'))
-                        <a href="{{ route('master-data.index') }}" class="flex items-start gap-3 rounded-xl border border-slate-200 p-4 transition hover:border-amber-300 hover:bg-amber-50">
-                            <svg class="h-5 w-5 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6a2.25 2.25 0 0 1 2.25-2.25h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6a2.25 2.25 0 0 1 2.25-2.25h2.25A2.25 2.25 0 0 1 20.25 6v2.25a2.25 2.25 0 0 1-2.25 2.25h-2.25a2.25 2.25 0 0 1-2.25-2.25V6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 16.5a2.25 2.25 0 0 1 2.25-2.25h2.25a2.25 2.25 0 0 1 2.25 2.25v2.25A2.25 2.25 0 0 1 8.25 21H6a2.25 2.25 0 0 1-2.25-2.25V16.5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 16.5a2.25 2.25 0 0 1 2.25-2.25h2.25a2.25 2.25 0 0 1 2.25 2.25v2.25A2.25 2.25 0 0 1 18 21h-2.25a2.25 2.25 0 0 1-2.25-2.25V16.5Z"/></svg>
-                            <span><span class="block text-sm font-semibold text-slate-900">Master Data</span><span class="mt-1 block text-xs text-slate-500">Kelola desa, kelompok, jenjang, kelas, dan konfigurasi dinamis</span></span>
+                        <a href="{{ route('master-data.index') }}" class="flex items-center gap-2.5 rounded-lg border border-slate-200 px-3 py-2 transition hover:border-amber-300 hover:bg-amber-50">
+                            <svg class="h-4 w-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6a2.25 2.25 0 0 1 2.25-2.25h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6a2.25 2.25 0 0 1 2.25-2.25h2.25A2.25 2.25 0 0 1 20.25 6v2.25a2.25 2.25 0 0 1-2.25 2.25h-2.25a2.25 2.25 0 0 1-2.25-2.25V6Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 16.5a2.25 2.25 0 0 1 2.25-2.25h2.25a2.25 2.25 0 0 1 2.25 2.25v2.25A2.25 2.25 0 0 1 8.25 21H6a2.25 2.25 0 0 1-2.25-2.25V16.5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 16.5a2.25 2.25 0 0 1 2.25-2.25h2.25a2.25 2.25 0 0 1 2.25 2.25v2.25A2.25 2.25 0 0 1 18 21h-2.25a2.25 2.25 0 0 1-2.25-2.25V16.5Z"/></svg>
+                            <span class="truncate text-sm font-semibold text-slate-900" title="Kelola desa, kelompok, jenjang, kelas, dan konfigurasi dinamis">Master Data</span>
                         </a>
                     @endif
                 </div>
             </x-card>
+        </div>
         </div>
     </div>
 
