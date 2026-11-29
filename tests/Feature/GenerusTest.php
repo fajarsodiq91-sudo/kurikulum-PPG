@@ -717,7 +717,9 @@ class GenerusTest extends TestCase
             ->assertOk()
             ->assertSee('Generus Detail')
             ->assertSee('Ayah Detail')
-            ->assertSee('Kelompok Import');
+            ->assertSee('Kelompok Import')
+            ->assertSeeInOrder(['Penempatan Saat Ini', 'Kelompok Import'])
+            ->assertSee('Saat ini');
     }
 
     public function test_edit_form_is_prefilled_with_current_data(): void
