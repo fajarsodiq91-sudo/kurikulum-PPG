@@ -105,13 +105,26 @@
             sync();
         });
 
+        function setNodeOpen(node, open) {
+            node.querySelector(':scope > [data-node-body]').classList.toggle('hidden', !open);
+            node.querySelector(':scope > [data-node-toggle] [data-node-chevron]').classList.toggle('rotate-90', open);
+            node.querySelector(':scope > [data-node-toggle]').setAttribute('aria-expanded', String(open));
+        }
+
+        function resetNodes() {
+            document.querySelectorAll('[data-recipient-picker] [data-recipient-node]').forEach(function (node) {
+                setNodeOpen(node, node.querySelector('input[name="recipients[]"]:checked') !== null);
+            });
+        }
+
         document.querySelectorAll('[data-recipient-picker] [data-node-toggle]').forEach(function (button) {
             button.addEventListener('click', function () {
                 const node = button.closest('[data-recipient-node]');
-                node.querySelector('[data-node-body]').classList.toggle('hidden');
-                node.querySelector('[data-node-chevron]').classList.toggle('rotate-90');
+                setNodeOpen(node, node.querySelector(':scope > [data-node-body]').classList.contains('hidden'));
             });
         });
+
+        resetNodes();
 
         const search = document.querySelector('[data-recipient-search]');
 
@@ -128,6 +141,14 @@
 
                     label.classList.toggle('hidden', query !== '' && !label.textContent.toLowerCase().includes(query));
                 });
+
+                if (query === '') {
+                    resetNodes();
+                } else {
+                    document.querySelectorAll('[data-recipient-picker] [data-recipient-node]').forEach(function (node) {
+                        setNodeOpen(node, true);
+                    });
+                }
             });
         }
     });

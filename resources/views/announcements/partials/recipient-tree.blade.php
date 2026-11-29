@@ -5,14 +5,14 @@
     means "everyone" (the original, un-targeted announcement behaviour).
 --}}
 <div class="rounded-lg border border-slate-200 p-3 {{ $level > 0 ? 'ml-4 mt-2 bg-slate-50/50' : 'mb-3' }}" data-recipient-node>
-    <button type="button" data-node-toggle class="flex w-full items-center justify-between gap-2 text-left">
+    <button type="button" data-node-toggle aria-expanded="false" class="flex w-full items-center justify-between gap-2 text-left">
         <span class="text-sm font-semibold text-slate-700">{{ $node['label'] }}</span>
-        <svg data-node-chevron class="h-4 w-4 shrink-0 rotate-90 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <svg data-node-chevron class="h-4 w-4 shrink-0 text-slate-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" />
         </svg>
     </button>
 
-    <div data-node-body class="mt-2">
+    <div data-node-body class="mt-2 hidden">
         @forelse ($node['groups'] as $groupLabel => $members)
             <div class="mt-2" data-recipient-group>
                 <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
