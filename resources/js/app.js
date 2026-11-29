@@ -355,3 +355,13 @@ document.addEventListener('DOMContentLoaded', () => {
 		firstInvalid.focus({ preventScroll: true });
 	}
 });
+
+document.addEventListener('keydown', (event) => {
+	if (event.key !== 'Escape') {
+		return;
+	}
+
+	const openModals = [...document.querySelectorAll('#app-main .fixed.inset-0.z-50')].filter((modal) => modal.offsetParent !== null || getComputedStyle(modal).display !== 'none');
+
+	openModals.at(-1)?.querySelector('[aria-label="Tutup"]')?.click();
+});
