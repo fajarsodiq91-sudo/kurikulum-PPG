@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Http\Controllers\KontrolController;
 use App\Models\AcademicYear;
 use App\Models\ClassGrade;
 use App\Models\LearningMaterial;
@@ -10,6 +11,7 @@ use App\Models\MaterialChapter;
 use App\Models\Semester;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\OnEachRow;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -45,6 +47,7 @@ class LearningMaterialImport implements OnEachRow, WithChunkReading, WithHeading
             'chapter_code' => ['required', 'string', 'max:50'],
             'material_title' => ['required', 'string', 'max:255'],
             'material_code' => ['required', 'string', 'max:50'],
+            'jenis' => ['nullable', 'string', Rule::in(array_keys(KontrolController::CATEGORIES))],
             'week_number' => ['nullable', 'integer', 'min:1', 'max:52'],
             'academic_year_code' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string'],
@@ -103,6 +106,7 @@ class LearningMaterialImport implements OnEachRow, WithChunkReading, WithHeading
                 [
                     'material_chapter_id' => $chapter->id,
                     'title' => $validated['material_title'],
+                    'jenis' => $validated['jenis'] ?? null,
                     'week_number' => $validated['week_number'] ?? null,
                     'academic_year_id' => $academicYear?->id,
                     'description' => $validated['description'] ?? null,
