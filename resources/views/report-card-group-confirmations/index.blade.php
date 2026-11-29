@@ -25,7 +25,7 @@
                     @endif
                 </div>
             @empty
-                <p class="py-6 text-center text-sm text-slate-500">Belum ada penerbitan rapor yang perlu dikonfirmasi.</p>
+                <x-empty-state title="Belum ada penerbitan rapor yang perlu dikonfirmasi." class="border-none bg-transparent" />
             @endforelse
         </div>
     </section>

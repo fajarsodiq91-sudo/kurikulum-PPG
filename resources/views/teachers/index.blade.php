@@ -57,7 +57,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="6" class="py-10"><x-empty-state title="Belum ada data guru" description="Tambahkan guru pertama untuk mulai mengelola tenaga pendidik." class="border-none bg-transparent" /></td></tr>
+                            <tr><td colspan="6" class="py-10"><x-empty-state filterable title="Belum ada data guru" description="Tambahkan guru pertama untuk mulai mengelola tenaga pendidik." class="border-none bg-transparent" /></td></tr>
                         @endforelse
                     </tbody>
                 </table>

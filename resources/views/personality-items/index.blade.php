@@ -147,7 +147,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6 text-center text-slate-500">Belum ada item kepribadian.</td>
+                                <td colspan="4" class="py-4"><x-empty-state title="Belum ada item kepribadian." filterable class="border-none bg-transparent">@if (\App\Support\Access::can('manage-personality-items')) <button type="button" data-click-target="open-create-personality-item" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Item</button> @endif</x-empty-state></td>
                             </tr>
                         @endforelse
                     </tbody>

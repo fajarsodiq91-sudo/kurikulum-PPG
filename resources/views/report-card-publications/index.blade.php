@@ -76,7 +76,7 @@
                     @endif
                 </div>
             @empty
-                <p class="py-6 text-center text-sm text-slate-500">Belum ada riwayat penerbitan rapor.</p>
+                <x-empty-state title="Belum ada riwayat penerbitan rapor." class="border-none bg-transparent" />
             @endforelse
         </div>
     </section>

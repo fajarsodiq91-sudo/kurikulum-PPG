@@ -44,7 +44,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-6 text-center text-slate-500">Belum ada skor evaluasi.</td>
+                                    <td colspan="5" class="py-4"><x-empty-state title="Belum ada skor evaluasi." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

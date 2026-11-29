@@ -241,7 +241,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="py-6 text-center text-slate-500">Belum ada materi pembelajaran.</td>
+                                <td colspan="10" class="py-4"><x-empty-state title="Belum ada materi pembelajaran." filterable class="border-none bg-transparent">@if (\App\Support\Access::can('manage-learning-materials')) <button type="button" data-click-target="open-create-learning-material" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Materi</button> @endif</x-empty-state></td>
                             </tr>
                         @endforelse
                     </tbody>

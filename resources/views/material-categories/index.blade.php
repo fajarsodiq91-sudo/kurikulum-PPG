@@ -190,7 +190,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-6 text-center text-slate-500">Belum ada kategori materi.</td>
+                                <td colspan="6" class="py-4"><x-empty-state title="Belum ada kategori materi." filterable class="border-none bg-transparent">@if (\App\Support\Access::can('manage-learning-materials')) <button type="button" data-click-target="open-create-material-category" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Kategori</button> @endif</x-empty-state></td>
                             </tr>
                         @endforelse
                     </tbody>

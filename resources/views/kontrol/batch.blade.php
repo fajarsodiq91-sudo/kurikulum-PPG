@@ -169,7 +169,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="py-6 text-center text-slate-500">Tidak ada generus aktif di kelompok &amp; kelas KBM ini.</td>
+                                        <td colspan="5" class="py-4"><x-empty-state title="Tidak ada generus aktif di kelompok &amp; kelas KBM ini." class="border-none bg-transparent" /></td>
                                     </tr>
                                 @endforelse
                             </tbody>

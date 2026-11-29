@@ -85,7 +85,9 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="py-10">
-                                    <x-empty-state title="Belum ada data pengguna" description="Tambahkan pengguna pertama untuk mulai mengelola akses sistem." class="border-none bg-transparent" />
+                                    <x-empty-state filterable title="Belum ada data pengguna" description="Tambahkan pengguna pertama untuk mulai mengelola akses sistem." class="border-none bg-transparent">
+                                        <button type="button" data-click-target="open-create-user" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Pengguna</button>
+                                    </x-empty-state>
                                 </td>
                             </tr>
                         @endforelse

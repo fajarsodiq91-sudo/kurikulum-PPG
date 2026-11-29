@@ -84,7 +84,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="py-6 text-center text-slate-500">Belum ada pelatihan.</td>
+                                    <td colspan="3" class="py-4"><x-empty-state title="Belum ada pelatihan." filterable class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

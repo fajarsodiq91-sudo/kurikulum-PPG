@@ -67,7 +67,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-10"><x-empty-state title="Belum ada data generus" description="Tambahkan generus pertama untuk mulai mengelola pembinaan." class="border-none bg-transparent" /></td>
+                            <td colspan="5" class="py-10"><x-empty-state filterable title="Belum ada data generus" description="Tambahkan generus pertama untuk mulai mengelola pembinaan." class="border-none bg-transparent">@if (auth()->check() && \App\Support\Access::can('manage-generus'))<a href="{{ route('generus.create') }}" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah Generus</a>@endif</x-empty-state></td>
                         </tr>
                     @endforelse
                 </tbody>

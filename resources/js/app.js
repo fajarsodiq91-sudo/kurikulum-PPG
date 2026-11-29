@@ -296,3 +296,11 @@ document.querySelectorAll('[data-filter-bar]').forEach((form) => {
 		toggleButton.setAttribute('aria-expanded', String(!isOpen));
 	});
 });
+
+document.addEventListener('click', (event) => {
+	const trigger = event.target.closest('[data-click-target]');
+
+	if (trigger) {
+		document.getElementById(trigger.dataset.clickTarget)?.click();
+	}
+});

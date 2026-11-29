@@ -60,7 +60,7 @@
                         </ul>
                     </div>
                 @empty
-                    <p class="px-4 py-8 text-center text-sm text-slate-500">Belum ada generus aktif di kelompok ini.</p>
+                    <x-empty-state title="Belum ada generus aktif di kelompok ini." class="border-none bg-transparent" />
                 @endforelse
             </div>
 

@@ -53,7 +53,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-6 text-center text-slate-500">Belum ada ujian.</td>
+                                    <td colspan="6" class="py-4"><x-empty-state title="Belum ada ujian." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

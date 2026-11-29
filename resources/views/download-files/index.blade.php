@@ -157,7 +157,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6 text-center text-slate-500">Belum ada file unduhan.</td>
+                                <td colspan="4" class="py-4"><x-empty-state title="Belum ada file unduhan." filterable class="border-none bg-transparent">@if (\App\Support\Access::can('manage-download-files')) <button type="button" data-click-target="open-create-download-file" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-700">+ Tambah File</button> @endif</x-empty-state></td>
                             </tr>
                         @endforelse
                     </tbody>

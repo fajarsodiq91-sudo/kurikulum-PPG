@@ -62,7 +62,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="5" class="py-10 text-center"><p class="font-semibold text-slate-700">Belum ada data orang tua / wali</p><p class="mt-1 text-sm text-slate-500">Tambahkan wali pertama untuk mulai mengelola relasi keluarga.</p></td></tr>
+                            <tr><td colspan="5" class="py-4"><x-empty-state filterable title="Belum ada data orang tua / wali" description="Tambahkan wali pertama untuk mulai mengelola relasi keluarga." class="border-none bg-transparent" /></td></tr>
                         @endforelse
                     </tbody>
                 </table>

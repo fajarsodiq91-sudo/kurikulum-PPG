@@ -158,7 +158,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-6 text-center text-slate-500">Belum ada sesi KBM.</td>
+                                    <td colspan="7" class="py-4"><x-empty-state title="Belum ada sesi KBM." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

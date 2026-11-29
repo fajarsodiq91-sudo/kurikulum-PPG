@@ -97,7 +97,7 @@
                         @endif
                     </div>
                 @empty
-                    <p class="py-6 text-center text-sm text-slate-500">Belum ada pengajuan.</p>
+                    <x-empty-state title="Belum ada pengajuan." class="border-none bg-transparent" />
                 @endforelse
             </div>
         </section>
@@ -128,7 +128,7 @@
                     </div>
                 </div>
             @empty
-                <p class="py-6 text-center text-sm text-slate-500">Tidak ada pengajuan yang menunggu persetujuan Anda.</p>
+                <x-empty-state title="Tidak ada pengajuan yang menunggu persetujuan Anda." class="border-none bg-transparent" />
             @endforelse
         </div>
     </section>
