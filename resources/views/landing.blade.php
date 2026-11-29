@@ -156,6 +156,107 @@
             </section>
         @endif
 
+        @php
+            $monthNames = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            $dayInitials = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            $formatEventDate = fn ($date) => $date->day.' '.$monthNames[$date->month];
+        @endphp
+        <section id="kalender" class="border-t border-slate-200 bg-slate-50 py-16 sm:py-24">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Kalender Pendidikan</h2>
+                <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Agenda kegiatan pembinaan PPG Karawang Timur sepanjang tahun.</p>
+
+                <div data-reveal class="mt-10 rounded-2xl border border-brand-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-bold text-slate-900">Agenda Bulan Ini</h3>
+                        <span class="text-sm font-semibold text-brand-600">{{ $monthNames[now()->month] }} {{ now()->year }}</span>
+                    </div>
+                    @if ($upcomingMonthEvents->isNotEmpty())
+                        <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach ($upcomingMonthEvents as $event)
+                                @php $eventTag = $event->social_url ? 'a' : 'div'; @endphp
+                                <li>
+                                    <{{ $eventTag }} @if ($event->social_url) href="{{ $event->social_url }}" target="_blank" rel="noopener noreferrer" @endif
+                                        class="flex h-full items-start gap-3 rounded-xl border border-slate-200 p-3 transition {{ $event->social_url ? 'hover:border-brand-300 hover:bg-brand-50' : '' }}">
+                                        <span @class(['flex w-12 shrink-0 flex-col items-center rounded-lg py-1.5 text-center', 'bg-amber-400 text-slate-900' => $event->event_date->isToday(), 'bg-brand-600 text-white' => ! $event->event_date->isToday()])>
+                                            <span class="text-lg font-bold leading-none">{{ $event->event_date->day }}</span>
+                                            <span class="mt-0.5 text-[10px] font-semibold uppercase">{{ mb_substr($monthNames[$event->event_date->month], 0, 3) }}</span>
+                                        </span>
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-semibold text-slate-900">{{ $event->title }}</span>
+                                            <span class="mt-0.5 block text-xs text-slate-500">{{ $event->event_date->isToday() ? 'Hari ini' : $dayInitials[$event->event_date->dayOfWeekIso - 1].', '.$formatEventDate($event->event_date) }}</span>
+                                        </span>
+                                    </{{ $eventTag }}>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="mt-3 text-sm text-slate-500">Belum ada agenda lagi hingga akhir bulan ini.</p>
+                    @endif
+                </div>
+
+                <div class="mt-8 flex items-center justify-center gap-3">
+                    <a href="{{ route('landing', ['tahun' => $calendarYear - 1]) }}#kalender" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-100" aria-label="Tahun sebelumnya">&lsaquo;</a>
+                    <span class="min-w-[5rem] text-center text-lg font-bold text-slate-900">{{ $calendarYear }}</span>
+                    <a href="{{ route('landing', ['tahun' => $calendarYear + 1]) }}#kalender" class="flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-100" aria-label="Tahun berikutnya">&rsaquo;</a>
+                </div>
+
+                <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    @foreach ($calendarMonths as $month)
+                        @php
+                            $monthEvents = $calendarEvents->filter(fn ($events, $date) => str_starts_with($date, $month->format('Y-m')))->flatten();
+                            $day = $month->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
+                            $lastDay = $month->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY);
+                        @endphp
+                        <div @class(['flex flex-col gap-3 rounded-xl border bg-white p-3 sm:flex-row', 'border-brand-300 ring-2 ring-brand-100' => $month->isSameMonth(now()), 'border-slate-200' => ! $month->isSameMonth(now())])>
+                            <div class="w-full shrink-0 sm:w-56">
+                                <p class="mb-1.5 text-sm font-bold text-slate-900">{{ $monthNames[$month->month] }}</p>
+                                <div class="grid grid-cols-7 gap-0.5 text-center text-[11px]">
+                                    @foreach ($dayInitials as $index => $initial)
+                                        <span class="py-0.5 font-semibold {{ $index === 6 ? 'text-rose-500' : 'text-slate-400' }}">{{ mb_substr($initial, 0, 2) }}</span>
+                                    @endforeach
+                                    @while ($day->lte($lastDay))
+                                        @php
+                                            $dayEvents = $calendarEvents->get($day->toDateString());
+                                            $inMonth = $day->month === $month->month;
+                                        @endphp
+                                        <span @if ($inMonth && $dayEvents) title="{{ $dayEvents->pluck('title')->implode(' · ') }}" @endif
+                                            @class([
+                                                'flex h-6 items-center justify-center rounded-md',
+                                                'invisible' => ! $inMonth,
+                                                'bg-brand-600 font-semibold text-white' => $inMonth && $dayEvents,
+                                                'ring-2 ring-amber-400 font-bold' => $inMonth && $day->isToday(),
+                                                'text-rose-500' => $inMonth && ! $dayEvents && $day->isSunday(),
+                                                'text-slate-700' => $inMonth && ! $dayEvents && ! $day->isSunday(),
+                                            ])>{{ $day->day }}</span>
+                                        @php $day->addDay(); @endphp
+                                    @endwhile
+                                </div>
+                            </div>
+                            <div class="min-w-0 flex-1 border-t border-slate-100 pt-2 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                                @if ($monthEvents->isNotEmpty())
+                                    <ul class="space-y-1.5">
+                                        @foreach ($monthEvents as $event)
+                                            <li class="flex gap-2 text-xs">
+                                                <span class="w-6 shrink-0 text-right font-bold text-brand-600">{{ $event->event_date->day }}</span>
+                                                @if ($event->social_url)
+                                                    <a href="{{ $event->social_url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 text-slate-700 hover:text-brand-700 hover:underline">{{ $event->title }}</a>
+                                                @else
+                                                    <span class="min-w-0 text-slate-700">{{ $event->title }}</span>
+                                                @endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @else
+                                    <p class="text-xs text-slate-400">Tidak ada agenda.</p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
         <section class="relative overflow-hidden border-t border-slate-200 py-16 sm:py-24">
             <div data-parallax data-speed="0.2" class="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-50 blur-3xl"></div>
             <div data-reveal class="relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">

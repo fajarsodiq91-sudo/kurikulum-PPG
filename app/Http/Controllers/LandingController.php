@@ -9,15 +9,20 @@ use App\Models\Setting;
 use App\Models\Teacher;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    public function __invoke(): View|RedirectResponse
+    public function __invoke(Request $request): View|RedirectResponse
     {
         if (auth()->check()) {
             return redirect()->route('dashboard');
         }
+
+        $calendarYear = $request->integer('tahun', now()->year);
+        $calendarYear = min(max($calendarYear, now()->year - 5), now()->year + 5);
 
         return view('landing', [
             'stats' => [
@@ -28,6 +33,17 @@ class LandingController extends Controller
             ],
             'heroImage' => Setting::landingHeroImageUrl(),
             'announcements' => Announcement::onLanding()->latest('published_at')->take(8)->get(),
+            'calendarYear' => $calendarYear,
+            'calendarEvents' => Announcement::onLanding()
+                ->whereYear('event_date', $calendarYear)
+                ->orderBy('event_date')
+                ->get()
+                ->groupBy(fn (Announcement $event) => $event->event_date->toDateString()),
+            'upcomingMonthEvents' => Announcement::onLanding()
+                ->whereBetween('event_date', [now()->toDateString(), now()->endOfMonth()->toDateString()])
+                ->orderBy('event_date')
+                ->get(),
+            'calendarMonths' => collect(range(1, 12))->map(fn (int $month) => Carbon::create($calendarYear, $month, 1)),
         ]);
     }
 }

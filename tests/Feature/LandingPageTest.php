@@ -77,6 +77,36 @@ class LandingPageTest extends TestCase
             ->assertDontSee('Berita 9');
     }
 
+    public function test_education_calendar_marks_public_events_and_lists_this_months_upcoming_agenda(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10));
+        $event = fn (string $title, string $date, bool $public = true) => Announcement::create([
+            'title' => $title, 'body' => 'Isi', 'template' => 'default', 'status' => 'published',
+            'show_on_landing' => $public, 'event_date' => $date, 'published_at' => now(),
+        ]);
+        $event('Pengajian Akbar', '2026-11-20');
+        $event('Kemah Generus', '2026-03-14');
+        $event('Kegiatan Lalu Bulan Ini', '2026-11-02');
+        $event('Rapat Internal', '2026-11-25', public: false);
+        $event('Acara Tahun Depan', '2027-01-05');
+
+        $response = $this->get('/')->assertOk()
+            ->assertSee('Kalender Pendidikan')
+            ->assertSee('title="Pengajian Akbar"', false)
+            ->assertSee('title="Kemah Generus"', false)
+            ->assertDontSee('Rapat Internal')
+            ->assertDontSee('title="Acara Tahun Depan"', false);
+
+        $agenda = str($response->getContent())->between('Agenda Bulan Ini', 'Tahun sebelumnya');
+        $this->assertStringContainsString('Pengajian Akbar', $agenda);
+        $this->assertStringNotContainsString('Kegiatan Lalu Bulan Ini', $agenda);
+        $this->assertStringNotContainsString('Kemah Generus', $agenda);
+
+        $this->get('/?tahun=2027')->assertOk()
+            ->assertSee('title="Acara Tahun Depan"', false)
+            ->assertDontSee('title="Kemah Generus"', false);
+    }
+
     public function test_landing_page_hides_the_news_section_when_no_announcement_is_marked(): void
     {
         Announcement::create(['title' => 'Berita Internal', 'body' => 'Isi internal', 'template' => 'default', 'status' => 'published', 'published_at' => now()]);
