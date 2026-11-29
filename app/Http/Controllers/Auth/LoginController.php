@@ -123,7 +123,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login');
+        return redirect()->route('landing');
     }
 
     private function signInMember(Request $request, ?User $user, string $failureMessage): JsonResponse

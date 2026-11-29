@@ -128,6 +128,16 @@ class LandingPageTest extends TestCase
         $this->get(route('tutorial'))->assertOk();
     }
 
+    public function test_logging_out_returns_to_the_landing_page(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->post(route('logout'))
+            ->assertRedirect(route('landing'));
+
+        $this->assertGuest();
+        $this->get(route('landing'))->assertOk()->assertViewIs('landing');
+    }
+
     public function test_authenticated_users_are_redirected_to_the_dashboard(): void
     {
         $this->actingAs(User::factory()->create())
