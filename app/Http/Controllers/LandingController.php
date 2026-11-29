@@ -27,7 +27,7 @@ class LandingController extends Controller
                 ['label' => 'Desa', 'value' => Village::where('is_active', true)->count()],
             ],
             'heroImage' => Setting::landingHeroImageUrl(),
-            'announcements' => Announcement::onLanding()->latest('published_at')->take(3)->get(),
+            'announcements' => Announcement::onLanding()->latest('published_at')->take(8)->get(),
         ]);
     }
 }

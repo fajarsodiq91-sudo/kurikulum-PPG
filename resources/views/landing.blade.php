@@ -11,6 +11,11 @@
         .js-motion [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease-out, transform .7s ease-out, translate .2s ease-out, box-shadow .2s ease-out; }
         .js-motion [data-reveal].is-visible { opacity: 1; transform: none; }
         [data-parallax] { will-change: transform; }
+        [data-news-carousel].is-3d [data-carousel-stage] { position: relative; display: block; overflow: visible; perspective: 1400px; }
+        [data-news-carousel].is-3d [data-carousel-item] { position: absolute; top: 0; left: 50%; transition: transform .6s cubic-bezier(.22,.61,.36,1), opacity .6s, filter .6s; }
+        [data-news-carousel].is-3d [data-carousel-item]:not(.is-active) { cursor: pointer; filter: saturate(.7); }
+        [data-news-carousel].is-3d [data-carousel-item]:not(.is-active) > * { pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { [data-news-carousel].is-3d [data-carousel-item] { transition: none; } }
     </style>
 </head>
 <body class="min-h-screen bg-white text-slate-900 antialiased">
@@ -117,52 +122,36 @@
                     <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Berita &amp; Kegiatan</h2>
                     <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Kabar terbaru dari kegiatan pembinaan PPG Karawang Timur.</p>
 
-                    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-                        @php
-                            $platformBadgeColors = [
-                                'instagram' => 'bg-pink-600',
-                                'facebook' => 'bg-blue-600',
-                                'youtube' => 'bg-red-600',
-                                'tiktok' => 'bg-slate-900',
-                                'link' => 'bg-slate-600',
-                            ];
-                        @endphp
-                        @foreach ($announcements as $i => $announcement)
-                            @php
-                                $platform = $announcement->socialPlatform();
-                                $previewImage = $announcement->previewImageUrl();
-                                $cardTag = $platform ? 'a' : 'article';
-                            @endphp
-                            <{{ $cardTag }}
-                                @if ($platform) href="{{ $announcement->social_url }}" target="_blank" rel="noopener noreferrer" @endif
-                                data-reveal style="transition-delay: {{ $i * 80 }}ms"
-                                class="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                                <div class="relative">
-                                    @if ($previewImage)
-                                        <img src="{{ $previewImage }}" alt="{{ $announcement->title }}" class="aspect-video w-full object-cover" loading="lazy">
-                                    @else
-                                        <div class="flex aspect-video w-full items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100">
-                                            <img src="{{ asset('images/logo-ppg-karawang-timur.png') }}" alt="" class="h-16 w-16 object-contain opacity-60">
-                                        </div>
-                                    @endif
-                                    @if ($platform)
-                                        <span class="absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold text-white shadow {{ $platformBadgeColors[$platform['key']] }}">{{ $platform['label'] }}</span>
-                                    @endif
+                    @if ($announcements->count() >= 4)
+                        <div data-news-carousel data-reveal class="mt-12" role="region" aria-roledescription="carousel" aria-label="Berita &amp; Kegiatan" tabindex="0">
+                            <div data-carousel-stage class="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4">
+                                @foreach ($announcements as $i => $announcement)
+                                    <div data-carousel-item class="w-72 shrink-0 snap-center sm:w-80" role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} dari {{ $announcements->count() }}">
+                                        <x-landing-news-card :announcement="$announcement" />
+                                    </div>
+                                @endforeach
+                            </div>
+                            <div data-carousel-controls class="mt-6 hidden items-center justify-center gap-4">
+                                <button type="button" data-carousel-prev class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50" aria-label="Berita sebelumnya">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    @foreach ($announcements as $i => $announcement)
+                                        <button type="button" data-carousel-dot="{{ $i }}" class="h-2 w-2 rounded-full bg-slate-300 transition-all" aria-label="Tampilkan berita {{ $i + 1 }}"></button>
+                                    @endforeach
                                 </div>
-                                <div class="flex flex-1 flex-col p-5">
-                                    <p class="text-xs font-semibold text-brand-600">{{ $announcement->published_at?->translatedFormat('d F Y') }}</p>
-                                    <h3 class="mt-2 font-semibold leading-snug text-slate-900">{{ $announcement->title }}</h3>
-                                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ \Illuminate\Support\Str::limit($announcement->body, 160) }}</p>
-                                    @if ($platform)
-                                        <span class="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-brand-600 group-hover:text-brand-700">
-                                            Lihat di {{ $platform['label'] }}
-                                            <span class="transition group-hover:translate-x-0.5">&rarr;</span>
-                                        </span>
-                                    @endif
-                                </div>
-                            </{{ $cardTag }}>
-                        @endforeach
-                    </div>
+                                <button type="button" data-carousel-next class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50" aria-label="Berita berikutnya">
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    @else
+                        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+                            @foreach ($announcements as $i => $announcement)
+                                <x-landing-news-card :announcement="$announcement" data-reveal style="transition-delay: {{ $i * 80 }}ms" class="hover:-translate-y-1" />
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </section>
         @endif
@@ -190,6 +179,93 @@
     </footer>
 
     <script>
+        document.querySelectorAll('[data-news-carousel]').forEach((carousel) => {
+            const stage = carousel.querySelector('[data-carousel-stage]');
+            const items = [...carousel.querySelectorAll('[data-carousel-item]')];
+            const dots = [...carousel.querySelectorAll('[data-carousel-dot]')];
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let active = 0;
+            let timer = null;
+
+            carousel.classList.add('is-3d');
+            carousel.querySelector('[data-carousel-controls]').classList.replace('hidden', 'flex');
+
+            const render = () => {
+                const isNarrow = window.innerWidth < 640;
+                const spacing = items[0].offsetWidth * (isNarrow ? 0.55 : 0.72);
+                const count = items.length;
+
+                items.forEach((item, i) => {
+                    let offset = i - active;
+                    if (offset > count / 2) { offset -= count; }
+                    if (offset < -count / 2) { offset += count; }
+                    const distance = Math.abs(offset);
+
+                    item.style.transform = `translateX(-50%) translateX(${offset * spacing}px) translateZ(${-distance * 160}px) rotateY(${-offset * (isNarrow ? 20 : 32)}deg)`;
+                    item.style.opacity = distance > 2 ? '0' : String(1 - distance * 0.25);
+                    item.style.zIndex = String(10 - distance);
+                    item.style.visibility = distance > 2 ? 'hidden' : 'visible';
+                    item.classList.toggle('is-active', offset === 0);
+                    item.setAttribute('aria-hidden', String(offset !== 0));
+                    item.querySelector('a, article')?.setAttribute('tabindex', offset === 0 ? '0' : '-1');
+                });
+
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('w-6', i === active);
+                    dot.classList.toggle('bg-brand-600', i === active);
+                    dot.classList.toggle('bg-slate-300', i !== active);
+                    dot.setAttribute('aria-current', String(i === active));
+                });
+
+                stage.style.height = `${Math.max(...items.map((item) => item.offsetHeight))}px`;
+            };
+
+            const goTo = (index) => {
+                active = (index + items.length) % items.length;
+                render();
+            };
+            const stop = () => { clearInterval(timer); timer = null; };
+            const start = () => {
+                if (!reduceMotion && !timer) {
+                    timer = setInterval(() => goTo(active + 1), 5000);
+                }
+            };
+
+            carousel.querySelector('[data-carousel-prev]').addEventListener('click', () => goTo(active - 1));
+            carousel.querySelector('[data-carousel-next]').addEventListener('click', () => goTo(active + 1));
+            dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i)));
+            items.forEach((item, i) => item.addEventListener('click', () => {
+                if (i !== active) {
+                    goTo(i);
+                }
+            }));
+
+            carousel.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowLeft') { goTo(active - 1); }
+                if (event.key === 'ArrowRight') { goTo(active + 1); }
+            });
+
+            let touchStartX = null;
+            stage.addEventListener('touchstart', (event) => { touchStartX = event.touches[0].clientX; stop(); }, { passive: true });
+            stage.addEventListener('touchend', (event) => {
+                const deltaX = event.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(deltaX) > 40) {
+                    goTo(active + (deltaX < 0 ? 1 : -1));
+                }
+                start();
+            });
+
+            carousel.addEventListener('mouseenter', stop);
+            carousel.addEventListener('mouseleave', start);
+            carousel.addEventListener('focusin', stop);
+            carousel.addEventListener('focusout', start);
+            window.addEventListener('resize', render);
+            window.addEventListener('load', render);
+
+            render();
+            start();
+        });
+
         (() => {
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 return;

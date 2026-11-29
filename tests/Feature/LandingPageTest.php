@@ -58,6 +58,25 @@ class LandingPageTest extends TestCase
             ->assertSee('Lihat di YouTube');
     }
 
+    public function test_landing_news_uses_the_carousel_only_from_four_announcements(): void
+    {
+        foreach (range(1, 3) as $number) {
+            Announcement::create(['title' => "Berita {$number}", 'body' => 'Isi', 'template' => 'default', 'status' => 'published', 'show_on_landing' => true, 'published_at' => now()->subDays($number)]);
+        }
+
+        $this->get('/')->assertOk()->assertDontSee('aria-roledescription="carousel"', false);
+
+        foreach (range(4, 10) as $number) {
+            Announcement::create(['title' => "Berita {$number}", 'body' => 'Isi', 'template' => 'default', 'status' => 'published', 'show_on_landing' => true, 'published_at' => now()->subDays($number)]);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('aria-roledescription="carousel"', false)
+            ->assertSee('Berita 8')
+            ->assertDontSee('Berita 9');
+    }
+
     public function test_landing_page_hides_the_news_section_when_no_announcement_is_marked(): void
     {
         Announcement::create(['title' => 'Berita Internal', 'body' => 'Isi internal', 'template' => 'default', 'status' => 'published', 'published_at' => now()]);
