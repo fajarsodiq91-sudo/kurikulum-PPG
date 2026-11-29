@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Announcement;
 use App\Models\Generus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,6 +23,30 @@ class LandingPageTest extends TestCase
             ->assertViewIs('landing')
             ->assertSee(route('login'))
             ->assertSee('data-count-to="2"', false);
+    }
+
+    public function test_landing_page_shows_only_published_announcements_marked_for_the_landing_page(): void
+    {
+        Announcement::create(['title' => 'Berita Publik', 'body' => 'Isi publik', 'template' => 'default', 'status' => 'published', 'show_on_landing' => true, 'published_at' => now()]);
+        Announcement::create(['title' => 'Berita Internal', 'body' => 'Isi internal', 'template' => 'default', 'status' => 'published', 'show_on_landing' => false, 'published_at' => now()]);
+        Announcement::create(['title' => 'Draft Publik', 'body' => 'Belum terbit', 'template' => 'default', 'status' => 'draft', 'show_on_landing' => true]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Berita &amp; Kegiatan', false)
+            ->assertSee('Berita Publik')
+            ->assertDontSee('Berita Internal')
+            ->assertDontSee('Draft Publik');
+    }
+
+    public function test_landing_page_hides_the_news_section_when_no_announcement_is_marked(): void
+    {
+        Announcement::create(['title' => 'Berita Internal', 'body' => 'Isi internal', 'template' => 'default', 'status' => 'published', 'published_at' => now()]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('Berita &amp; Kegiatan', false)
+            ->assertDontSee('Berita Internal');
     }
 
     public function test_authenticated_users_are_redirected_to_the_dashboard(): void

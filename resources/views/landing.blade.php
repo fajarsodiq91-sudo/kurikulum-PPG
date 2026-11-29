@@ -111,6 +111,34 @@
             </div>
         </section>
 
+        @if ($announcements->isNotEmpty())
+            <section id="berita" class="border-t border-slate-200 bg-white py-16 sm:py-24">
+                <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Berita &amp; Kegiatan</h2>
+                    <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Kabar terbaru dari kegiatan pembinaan PPG Karawang Timur.</p>
+
+                    <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+                        @foreach ($announcements as $i => $announcement)
+                            <article data-reveal style="transition-delay: {{ $i * 80 }}ms" class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                                @if ($announcement->image)
+                                    <img src="{{ $announcement->imageUrl() }}" alt="{{ $announcement->title }}" class="aspect-video w-full object-cover" loading="lazy">
+                                @else
+                                    <div class="flex aspect-video w-full items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100">
+                                        <img src="{{ asset('images/logo-ppg-karawang-timur.png') }}" alt="" class="h-16 w-16 object-contain opacity-60">
+                                    </div>
+                                @endif
+                                <div class="flex flex-1 flex-col p-5">
+                                    <p class="text-xs font-semibold text-brand-600">{{ $announcement->published_at?->translatedFormat('d F Y') }}</p>
+                                    <h3 class="mt-2 font-semibold leading-snug text-slate-900">{{ $announcement->title }}</h3>
+                                    <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">{{ \Illuminate\Support\Str::limit($announcement->body, 160) }}</p>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                </div>
+            </section>
+        @endif
+
         <section class="relative overflow-hidden border-t border-slate-200 py-16 sm:py-24">
             <div data-parallax data-speed="0.2" class="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-50 blur-3xl"></div>
             <div data-reveal class="relative mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">

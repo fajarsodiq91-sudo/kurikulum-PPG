@@ -173,6 +173,21 @@ class AnnouncementTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_the_show_on_landing_flag_can_be_turned_on_and_off(): void
+    {
+        Notification::fake();
+        $author = $this->authorizedAnnouncementUser();
+        $fields = ['title' => 'Kegiatan Pengajian', 'body' => 'Pengajian akbar.', 'template' => 'default', 'status' => 'published'];
+
+        $this->actingAs($author)->post('/announcements', $fields + ['show_on_landing' => '1']);
+        $announcement = Announcement::query()->firstOrFail();
+        $this->assertTrue($announcement->show_on_landing);
+
+        $this->actingAs($author)->put("/announcements/{$announcement->id}", $fields + ['show_on_landing' => '0'])
+            ->assertRedirect('/announcements');
+        $this->assertFalse($announcement->fresh()->show_on_landing);
+    }
+
     public function test_a_draft_that_is_later_published_emails_active_users_only_once(): void
     {
         $author = $this->authorizedAnnouncementUser();

@@ -40,6 +40,7 @@ class AnnouncementController extends Controller
         $announcement = Announcement::create([
             ...Arr::except($validated, ['image', 'recipients']),
             'image' => $imagePath,
+            'show_on_landing' => $request->boolean('show_on_landing'),
             'user_id' => $request->user()->id,
             'published_at' => $validated['published_at'] ?? ($validated['status'] === 'published' ? now() : null),
         ]);
@@ -72,6 +73,7 @@ class AnnouncementController extends Controller
         $announcement->update([
             ...Arr::except($validated, ['image', 'recipients']),
             ...($newImagePath !== null ? ['image' => $newImagePath] : []),
+            'show_on_landing' => $request->boolean('show_on_landing'),
             'published_at' => $validated['published_at'] ?? ($validated['status'] === 'published' ? ($announcement->published_at ?? now()) : null),
         ]);
 
@@ -126,6 +128,7 @@ class AnnouncementController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'template' => ['required', Rule::in(array_keys(Announcement::TEMPLATES))],
             'status' => ['required', Rule::in(['draft', 'published'])],
+            'show_on_landing' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
             'event_date' => ['nullable', 'date'],
             'recipients' => ['nullable', 'array'],

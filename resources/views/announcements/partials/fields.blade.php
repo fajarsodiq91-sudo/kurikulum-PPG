@@ -39,6 +39,17 @@
 </div>
 
 <div class="mb-4">
+    <input type="hidden" name="show_on_landing" value="0">
+    <label class="flex items-start gap-3 rounded-lg border border-slate-300 px-3 py-2.5" for="show_on_landing">
+        <input id="show_on_landing" name="show_on_landing" type="checkbox" value="1" @checked(old('show_on_landing', $announcement?->show_on_landing)) class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600">
+        <span>
+            <span class="block text-sm font-medium">Tampilkan di landing page</span>
+            <span class="mt-0.5 block text-xs text-slate-500">Berita akan terlihat oleh siapa pun yang membuka halaman depan website, tanpa login. Hanya berlaku jika status Terbit.</span>
+        </span>
+    </label>
+</div>
+
+<div class="mb-4">
     <label class="mb-2 block text-sm font-medium" for="event_date">Tanggal Acara (opsional, untuk event/program)</label>
     <input id="event_date" name="event_date" type="date" value="{{ old('event_date', $announcement?->event_date?->toDateString() ?? $defaultEventDate) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
     <p class="mt-1 text-xs text-slate-500">Diisi jika ini adalah event/program pada tanggal tertentu, supaya muncul di Kalender KBM dashboard.</p>

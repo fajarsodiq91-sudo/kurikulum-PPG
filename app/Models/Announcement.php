@@ -29,6 +29,7 @@ class Announcement extends Model
         'image',
         'template',
         'status',
+        'show_on_landing',
         'published_at',
         'event_date',
     ];
@@ -36,6 +37,7 @@ class Announcement extends Model
     protected function casts(): array
     {
         return [
+            'show_on_landing' => 'boolean',
             'published_at' => 'datetime',
             'event_date' => 'date',
         ];
@@ -58,6 +60,11 @@ class Announcement extends Model
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');
+    }
+
+    public function scopeOnLanding(Builder $query): Builder
+    {
+        return $query->published()->where('show_on_landing', true);
     }
 
     public function imageUrl(): ?string
