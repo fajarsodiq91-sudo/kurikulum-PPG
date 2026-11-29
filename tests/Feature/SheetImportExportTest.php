@@ -174,7 +174,10 @@ class SheetImportExportTest extends TestCase
         $manager = $this->createUser('global', null, 'manage-teachers', 'manage-guardians', 'view-master-data', 'manage-master-data');
 
         foreach (['/teachers', '/guardians', '/master-data/villages', '/master-data/class-grades'] as $url) {
-            $this->actingAs($manager)->get($url)->assertOk()->assertSee('Export XLSX')->assertSee('Import XLSX');
+            $this->actingAs($manager)->get($url)
+                ->assertOk()
+                ->assertSee('href="'.url($url.'/export').'"', false)
+                ->assertSee('action="'.url($url.'/import').'" enctype="multipart/form-data" data-spreadsheet-import', false);
         }
     }
 

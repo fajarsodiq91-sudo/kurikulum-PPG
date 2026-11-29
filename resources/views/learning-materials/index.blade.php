@@ -16,32 +16,15 @@
             <p class="mt-2 text-sm text-slate-500">Materi detail di dalam setiap bab, kategori, kelas, dan semester.</p>
         </div>
         @if (\App\Support\Access::can('manage-learning-materials'))
-            <div class="flex flex-wrap gap-3">
-                <a href="{{ route('learning-materials.export') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Export XLSX</a>
+            <div class="flex flex-wrap items-center gap-3">
+                <x-spreadsheet-actions :export-url="route('learning-materials.export')" :import-url="route('learning-materials.import')"
+                    info="Export materi ke XLSX. Untuk import, gunakan file XLSX hasil export agar kolom kelas, semester, kategori, dan bab dapat dipetakan dengan benar. Kategori dan bab yang belum ada akan otomatis dibuat." />
                 <button type="button" id="open-create-learning-material" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
                     + Tambah Materi
                 </button>
             </div>
         @endif
     </div>
-
-    @if (\App\Support\Access::can('manage-learning-materials'))
-        <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-950">Import Materi dari XLSX</h2>
-            <p class="mt-1 text-sm text-slate-500">
-                Gunakan file XLSX hasil export agar kolom kelas, semester, kategori, dan bab dapat dipetakan dengan benar.
-                Kategori dan bab yang belum ada akan otomatis dibuat.
-            </p>
-            <form method="POST" action="{{ route('learning-materials.import') }}" enctype="multipart/form-data" class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-                @csrf
-                <div class="flex-1">
-                    <label class="mb-2 block text-sm font-medium text-slate-700" for="file">File XLSX</label>
-                    <input id="file" name="file" type="file" accept=".xlsx" required class="block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm">
-                </div>
-                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-600">Import XLSX</button>
-            </form>
-        </section>
-    @endif
 
     <x-filter-bar :action="route('learning-materials.index')" search-placeholder="Cari judul atau kode materi...">
         <x-filter-select name="material_chapter_id" label="Bab" :options="$chapters" option-label="name" />

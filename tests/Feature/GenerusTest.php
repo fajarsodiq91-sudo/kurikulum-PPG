@@ -1092,6 +1092,26 @@ class GenerusTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_generus_import_button_is_shown_only_to_users_who_can_manage_generus(): void
+    {
+        foreach (['view-generus', 'manage-generus'] as $slug) {
+            Permission::create(['name' => $slug, 'slug' => $slug, 'module' => 'generus', 'is_active' => true]);
+        }
+        $region = Region::create(['name' => 'Karawang Timur', 'code' => 'KRT', 'is_active' => true]);
+        $importForm = 'action="'.route('generus.import').'"';
+
+        $this->actingAs($this->createScopedUser('region', $region->id, 'view-generus'))
+            ->get(route('generus.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('generus.export').'"', false)
+            ->assertDontSee($importForm, false);
+
+        $this->actingAs($this->createScopedUser('region', $region->id, 'manage-generus'))
+            ->get(route('generus.index'))
+            ->assertOk()
+            ->assertSee($importForm, false);
+    }
+
     private function fakePhoto(): UploadedFile
     {
         return UploadedFile::fake()->createWithContent(

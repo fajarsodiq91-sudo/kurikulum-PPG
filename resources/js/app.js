@@ -164,3 +164,19 @@ document.querySelectorAll('[data-multiselect]').forEach((container) => {
 		}
 	});
 });
+
+document.querySelectorAll('[data-spreadsheet-import]').forEach((form) => {
+	const fileInput = form.querySelector('[data-spreadsheet-import-file]');
+
+	form.querySelector('[data-spreadsheet-import-trigger]')?.addEventListener('click', () => fileInput.click());
+
+	fileInput.addEventListener('change', () => {
+		const [file] = fileInput.files;
+
+		if (file && window.confirm(`Import file "${file.name}"? Data dengan kunci yang sama akan diperbarui, yang baru ditambahkan.`)) {
+			form.submit();
+		} else {
+			fileInput.value = '';
+		}
+	});
+});
