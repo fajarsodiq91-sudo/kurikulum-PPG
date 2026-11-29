@@ -126,6 +126,7 @@ class AnnouncementController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'social_url' => ['nullable', 'url:http,https', 'max:2048'],
             'template' => ['required', Rule::in(array_keys(Announcement::TEMPLATES))],
             'status' => ['required', Rule::in(['draft', 'published'])],
             'show_on_landing' => ['nullable', 'boolean'],

@@ -107,12 +107,12 @@
             <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($announcements as $announcement)
                     <article class="rounded-xl border border-slate-200 p-4 {{ $announcement->template === 'highlight' ? 'bg-amber-50 border-amber-200' : '' }}">
-                        @if ($announcement->image && $announcement->template !== 'image-left')
-                            <img src="{{ $announcement->imageUrl() }}" alt="{{ $announcement->title }}" class="mb-3 h-32 w-full rounded-lg object-cover">
+                        @if ($announcement->previewImageUrl() && $announcement->template !== 'image-left')
+                            <img src="{{ $announcement->previewImageUrl() }}" alt="{{ $announcement->title }}" class="mb-3 h-32 w-full rounded-lg object-cover">
                         @endif
                         <div class="flex gap-3">
-                            @if ($announcement->image && $announcement->template === 'image-left')
-                                <img src="{{ $announcement->imageUrl() }}" alt="{{ $announcement->title }}" class="h-16 w-16 shrink-0 rounded-lg object-cover">
+                            @if ($announcement->previewImageUrl() && $announcement->template === 'image-left')
+                                <img src="{{ $announcement->previewImageUrl() }}" alt="{{ $announcement->title }}" class="h-16 w-16 shrink-0 rounded-lg object-cover">
                             @endif
                             <div>
                                 <p class="font-semibold text-slate-900">{{ $announcement->title }}</p>
@@ -120,6 +120,9 @@
                             </div>
                         </div>
                         <p class="mt-3 whitespace-pre-line text-sm text-slate-600">{{ \Illuminate\Support\Str::limit($announcement->body, 160) }}</p>
+                        @if ($platform = $announcement->socialPlatform())
+                            <a href="{{ $announcement->social_url }}" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-900">Lihat di {{ $platform['label'] }} &rarr;</a>
+                        @endif
                     </article>
                 @endforeach
             </div>

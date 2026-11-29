@@ -188,6 +188,23 @@ class AnnouncementTest extends TestCase
         $this->assertFalse($announcement->fresh()->show_on_landing);
     }
 
+    public function test_social_link_must_be_an_http_url(): void
+    {
+        Notification::fake();
+        $author = $this->authorizedAnnouncementUser();
+        $fields = ['title' => 'Kegiatan Pengajian', 'body' => 'Pengajian akbar.', 'template' => 'default', 'status' => 'published'];
+
+        $this->actingAs($author)
+            ->post('/announcements', $fields + ['social_url' => 'javascript:alert(1)'])
+            ->assertSessionHasErrors('social_url');
+        $this->assertDatabaseCount('announcements', 0);
+
+        $this->actingAs($author)
+            ->post('/announcements', $fields + ['social_url' => 'https://www.instagram.com/p/Cabc123/'])
+            ->assertRedirect('/announcements');
+        $this->assertDatabaseHas('announcements', ['social_url' => 'https://www.instagram.com/p/Cabc123/']);
+    }
+
     public function test_a_draft_that_is_later_published_emails_active_users_only_once(): void
     {
         $author = $this->authorizedAnnouncementUser();

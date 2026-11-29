@@ -39,6 +39,25 @@ class LandingPageTest extends TestCase
             ->assertDontSee('Draft Publik');
     }
 
+    public function test_landing_news_card_links_to_the_social_media_post(): void
+    {
+        Announcement::create([
+            'title' => 'Video Pengajian',
+            'body' => 'Rekaman pengajian akbar.',
+            'template' => 'default',
+            'status' => 'published',
+            'show_on_landing' => true,
+            'social_url' => 'https://youtu.be/dQw4w9WgXcQ',
+            'published_at' => now(),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('href="https://youtu.be/dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"', false)
+            ->assertSee('https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg', false)
+            ->assertSee('Lihat di YouTube');
+    }
+
     public function test_landing_page_hides_the_news_section_when_no_announcement_is_marked(): void
     {
         Announcement::create(['title' => 'Berita Internal', 'body' => 'Isi internal', 'template' => 'default', 'status' => 'published', 'published_at' => now()]);

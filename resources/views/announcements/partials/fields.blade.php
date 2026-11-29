@@ -22,6 +22,15 @@
 </div>
 
 <div class="mb-4">
+    <label class="mb-2 block text-sm font-medium" for="social_url">Link Media Sosial (opsional)</label>
+    <input id="social_url" name="social_url" type="url" inputmode="url" placeholder="https://www.instagram.com/p/..." value="{{ old('social_url', $announcement?->social_url) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+    <p class="mt-1 text-xs text-slate-500">Tempel link postingan Instagram, Facebook, YouTube, atau TikTok. Berita akan membuka postingan itu saat diklik. Untuk Instagram, Facebook, dan TikTok, unggah screenshot postingan sebagai Gambar / Foto agar ada previewnya. Untuk YouTube, thumbnail video dipakai otomatis jika gambar dikosongkan.</p>
+    @error('social_url')
+        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+    @enderror
+</div>
+
+<div class="mb-4">
     <label class="mb-2 block text-sm font-medium" for="template">Template Tampilan</label>
     <select id="template" name="template" class="w-full rounded-lg border border-slate-300 px-3 py-2">
         @foreach ($templates as $value => $label)
