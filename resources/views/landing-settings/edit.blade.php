@@ -58,6 +58,35 @@
         </x-card>
     </div>
 
+    <x-card class="mt-6">
+        <h3 class="text-lg font-semibold text-slate-900">Kontak &amp; Lokasi</h3>
+        <p class="mt-1 text-sm text-slate-500">Ditampilkan di bagian bawah landing page. Kosongkan kolom yang tidak ingin ditampilkan. Peta dibuat otomatis dari alamat.</p>
+
+        <form method="POST" action="{{ route('landing-settings.contact.update') }}" class="mt-5 grid gap-4 sm:grid-cols-2">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="mb-1 block text-sm font-medium text-slate-700" for="whatsapp">Nomor WhatsApp</label>
+                <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" placeholder="0812 3456 7890" value="{{ old('whatsapp', $contact['whatsapp']) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-medium text-slate-700" for="email">Email</label>
+                <input id="email" name="email" type="email" placeholder="admin@contoh.com" value="{{ old('email', $contact['email']) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            </div>
+            <div class="sm:col-span-2">
+                <label class="mb-1 block text-sm font-medium text-slate-700" for="address">Alamat</label>
+                <textarea id="address" name="address" rows="2" placeholder="Nama jalan, desa/kelurahan, kecamatan, Karawang" class="w-full rounded-lg border border-slate-300 px-3 py-2">{{ old('address', $contact['address']) }}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+                <label class="mb-1 block text-sm font-medium text-slate-700" for="hours">Jam Layanan</label>
+                <input id="hours" name="hours" type="text" placeholder="Senin–Sabtu, 16.00–21.00 WIB" value="{{ old('hours', $contact['hours']) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            </div>
+            <div class="sm:col-span-2">
+                <button type="submit" class="inline-flex items-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Simpan Kontak</button>
+            </div>
+        </form>
+    </x-card>
+
     <script>
         document.getElementById('hero_image').addEventListener('change', (event) => {
             const preview = document.getElementById('hero_image_preview');

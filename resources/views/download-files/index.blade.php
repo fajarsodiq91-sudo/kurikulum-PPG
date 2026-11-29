@@ -47,9 +47,17 @@
                             <input id="sort_order" name="sort_order" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2" value="{{ old('sort_order', 0) }}">
                         </div>
                         <div class="mb-4">
+                            <input type="hidden" name="is_active" value="0">
                             <label class="inline-flex items-center gap-2 text-sm">
                                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', true))>
                                 Aktif
+                            </label>
+                        </div>
+                        <div class="mb-4">
+                            <input type="hidden" name="show_on_landing" value="0">
+                            <label class="inline-flex items-start gap-2 text-sm">
+                                <input type="checkbox" name="show_on_landing" value="1" class="mt-0.5" @checked(old('show_on_landing'))>
+                                <span>Tampilkan di landing page<span class="block text-xs text-slate-500">File akan bisa diunduh siapa pun dari halaman depan, tanpa login.</span></span>
                             </label>
                         </div>
                         <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
@@ -89,9 +97,17 @@
                             <input id="edit_sort_order" name="sort_order" type="number" min="0" class="w-full rounded-lg border border-slate-300 px-3 py-2">
                         </div>
                         <div class="mb-4">
+                            <input type="hidden" name="is_active" value="0">
                             <label class="inline-flex items-center gap-2 text-sm">
                                 <input id="edit_is_active" type="checkbox" name="is_active" value="1">
                                 Aktif
+                            </label>
+                        </div>
+                        <div class="mb-4">
+                            <input type="hidden" name="show_on_landing" value="0">
+                            <label class="inline-flex items-start gap-2 text-sm">
+                                <input id="edit_show_on_landing" type="checkbox" name="show_on_landing" value="1" class="mt-0.5">
+                                <span>Tampilkan di landing page<span class="block text-xs text-slate-500">File akan bisa diunduh siapa pun dari halaman depan, tanpa login.</span></span>
                             </label>
                         </div>
                         <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
@@ -122,11 +138,16 @@
                                 <td class="py-3 pr-4 font-medium text-slate-900" data-primary>{{ $file->title }}</td>
                                 <td class="py-3 pr-4 text-slate-500" data-label="Deskripsi">{{ $file->description }}</td>
                                 <td class="py-3 pr-4" data-label="Status">
-                                    @if($file->is_active)
-                                        <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Aktif</span>
-                                    @else
-                                        <span class="rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-600">Nonaktif</span>
-                                    @endif
+                                    <span class="inline-flex flex-wrap justify-end gap-1 sm:justify-start">
+                                        @if($file->is_active)
+                                            <x-badge color="emerald">Aktif</x-badge>
+                                        @else
+                                            <x-badge>Nonaktif</x-badge>
+                                        @endif
+                                        @if($file->show_on_landing && $file->is_active)
+                                            <x-badge color="brand">Publik</x-badge>
+                                        @endif
+                                    </span>
                                 </td>
                                 <td class="py-3 pr-4 text-right" data-actions>
                                     <div class="flex items-center justify-end gap-1">
@@ -145,6 +166,7 @@
                                                 data-description="{{ $file->description }}"
                                                 data-sort-order="{{ $file->sort_order }}"
                                                 data-is-active="{{ $file->is_active ? '1' : '0' }}"
+                                                data-show-on-landing="{{ $file->show_on_landing ? '1' : '0' }}"
                                             ><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" /></svg></x-action-icon>
                                             <form method="POST" action="{{ route('download-files.destroy', $file) }}" onsubmit="return confirm(@js('Hapus file '.$file->title.'? Tindakan ini tidak dapat dibatalkan.'))">
                                                 @csrf
@@ -234,6 +256,7 @@
                     form.querySelector('#edit_description').value = button.dataset.description;
                     form.querySelector('#edit_sort_order').value = button.dataset.sortOrder;
                     form.querySelector('#edit_is_active').checked = button.dataset.isActive === '1';
+                    form.querySelector('#edit_show_on_landing').checked = button.dataset.showOnLanding === '1';
                     openModal();
                 });
             });

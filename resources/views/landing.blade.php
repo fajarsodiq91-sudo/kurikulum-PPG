@@ -262,6 +262,33 @@
             </div>
         </section>
 
+        @if ($publicDownloads->isNotEmpty())
+            <section id="unduhan" class="border-t border-slate-200 bg-white py-16 sm:py-24">
+                <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Unduhan</h2>
+                    <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Dokumen dan materi yang dapat diunduh secara bebas.</p>
+                    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($publicDownloads as $i => $file)
+                            <li data-reveal style="transition-delay: {{ ($i % 3) * 80 }}ms">
+                                <a href="{{ $file->file_url }}" target="_blank" rel="noopener noreferrer" class="group flex h-full items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" /></svg>
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block font-semibold text-slate-900">{{ $file->title }}</span>
+                                        @if (filled($file->description))
+                                            <span class="mt-1 block text-sm text-slate-600">{{ \Illuminate\Support\Str::limit($file->description, 120) }}</span>
+                                        @endif
+                                        <span class="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 group-hover:text-brand-700">Unduh <span aria-hidden="true">&darr;</span></span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </section>
+        @endif
+
         <section class="relative overflow-hidden border-t border-slate-200 py-16 sm:py-24">
             <div data-parallax data-speed="0.2" class="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-50 blur-3xl"></div>
             <div class="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -311,6 +338,73 @@
                 </div>
             </div>
         </section>
+
+        @php
+            $whatsappDigits = preg_replace('/\D/', '', (string) $contact['whatsapp']);
+            $whatsappDigits = str_starts_with($whatsappDigits, '0') ? '62'.substr($whatsappDigits, 1) : $whatsappDigits;
+            $hasContact = collect($contact)->filter(fn ($value) => filled($value))->isNotEmpty();
+        @endphp
+        @if ($hasContact)
+            <section id="kontak" class="border-t border-slate-200 bg-slate-50 py-16 sm:py-24">
+                <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <h2 data-reveal class="text-center text-2xl font-bold text-slate-900 sm:text-3xl">Kontak &amp; Lokasi</h2>
+                    <p data-reveal class="mx-auto mt-3 max-w-2xl text-center text-slate-600">Hubungi kami untuk informasi pendaftaran dan kegiatan pembinaan.</p>
+
+                    <div @class(['mt-10 grid gap-6', 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]' => filled($contact['address'])])>
+                        <div class="flex flex-col gap-3">
+                            @if (filled($contact['whatsapp']))
+                                <a href="https://wa.me/{{ $whatsappDigits }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM2.25 12.76c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 0 1 .778-.332 48.294 48.294 0 0 0 5.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0 0 12 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018Z" /></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">WhatsApp</span>
+                                        <span class="block font-semibold text-slate-900">{{ $contact['whatsapp'] }}</span>
+                                    </span>
+                                </a>
+                            @endif
+                            @if (filled($contact['email']))
+                                <a href="mailto:{{ $contact['email'] }}" class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-brand-300 hover:bg-brand-50">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Email</span>
+                                        <span class="block break-all font-semibold text-slate-900">{{ $contact['email'] }}</span>
+                                    </span>
+                                </a>
+                            @endif
+                            @if (filled($contact['hours']))
+                                <div class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 7.5V12l3 2M20.25 12a8.25 8.25 0 1 1-16.5 0 8.25 8.25 0 0 1 16.5 0Z" /></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Jam Layanan</span>
+                                        <span class="block font-semibold text-slate-900">{{ $contact['hours'] }}</span>
+                                    </span>
+                                </div>
+                            @endif
+                            @if (filled($contact['address']))
+                                <div class="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 6-7.5 11.25-7.5 11.25S4.5 16.5 4.5 10.5a7.5 7.5 0 1 1 15 0Z" /></svg>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block text-xs font-semibold uppercase tracking-wide text-slate-400">Alamat</span>
+                                        <span class="block whitespace-pre-line text-slate-900">{{ $contact['address'] }}</span>
+                                        <a href="https://www.google.com/maps/search/?api=1&amp;query={{ urlencode($contact['address']) }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block text-sm font-semibold text-brand-600 hover:text-brand-700">Buka di Google Maps &rarr;</a>
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+                        @if (filled($contact['address']))
+                            <iframe title="Peta lokasi" src="https://maps.google.com/maps?q={{ urlencode($contact['address']) }}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="h-72 w-full rounded-xl border border-slate-200 shadow-sm lg:h-full lg:min-h-[20rem]"></iframe>
+                        @endif
+                    </div>
+                </div>
+            </section>
+        @endif
     </main>
 
     <footer class="border-t border-slate-200 bg-slate-50 py-6">

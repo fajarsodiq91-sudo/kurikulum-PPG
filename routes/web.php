@@ -126,6 +126,8 @@ Route::middleware(['auth', 'permission:manage-users'])->group(function () {
         ->name('landing-settings.update');
     Route::delete('/pengaturan/landing-page', [LandingSettingController::class, 'destroy'])
         ->name('landing-settings.destroy');
+    Route::put('/pengaturan/landing-page/kontak', [LandingSettingController::class, 'updateContact'])
+        ->name('landing-settings.contact.update');
 
     Route::get('/users', [UserController::class, 'index'])
         ->name('users.index');

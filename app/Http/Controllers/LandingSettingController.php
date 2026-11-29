@@ -14,7 +14,29 @@ class LandingSettingController extends Controller
     {
         return view('landing-settings.edit', [
             'heroImageUrl' => Setting::landingHeroImageUrl(),
+            'contact' => Setting::landingContact(),
         ]);
+    }
+
+    public function updateContact(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'whatsapp' => ['nullable', 'string', 'regex:/^\+?[0-9 \-]{8,20}$/'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'hours' => ['nullable', 'string', 'max:200'],
+        ], [
+            'whatsapp.regex' => 'Nomor WhatsApp hanya boleh berisi angka, spasi, tanda hubung, dan awalan +.',
+        ]);
+
+        foreach (Setting::LANDING_CONTACT_KEYS as $field => $key) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $validated[$field] ?? null, 'group_name' => 'landing', 'description' => 'Kontak landing page: '.$field],
+            );
+        }
+
+        return redirect()->route('landing-settings.edit')->with('success', 'Kontak & lokasi landing page berhasil diperbarui.');
     }
 
     public function update(Request $request): RedirectResponse

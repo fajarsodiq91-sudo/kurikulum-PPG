@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\DownloadFile;
 use App\Models\Generus;
 use App\Models\Group;
 use App\Models\Setting;
@@ -43,6 +44,8 @@ class LandingController extends Controller
                 ->whereBetween('event_date', [now()->toDateString(), now()->endOfMonth()->toDateString()])
                 ->orderBy('event_date')
                 ->get(),
+            'publicDownloads' => DownloadFile::onLanding()->orderBy('sort_order')->orderBy('title')->take(12)->get(),
+            'contact' => Setting::landingContact(),
             'calendarMonths' => collect(range(1, 12))->map(fn (int $month) => Carbon::create($calendarYear, $month, 1)),
         ]);
     }

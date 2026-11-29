@@ -33,12 +33,14 @@ class DownloadFileController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'file_url' => ['required', 'url', 'max:2048'],
+            'file_url' => ['required', 'url:http,https', 'max:2048'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['required', 'boolean'],
+            'show_on_landing' => ['nullable', 'boolean'],
         ]);
 
         $validated['sort_order'] ??= 0;
+        $validated['show_on_landing'] = $request->boolean('show_on_landing');
 
         DownloadFile::create($validated);
 
@@ -50,12 +52,14 @@ class DownloadFileController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'file_url' => ['required', 'url', 'max:2048'],
+            'file_url' => ['required', 'url:http,https', 'max:2048'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['required', 'boolean'],
+            'show_on_landing' => ['nullable', 'boolean'],
         ]);
 
         $validated['sort_order'] ??= 0;
+        $validated['show_on_landing'] = $request->boolean('show_on_landing');
 
         $download_file->update($validated);
 
