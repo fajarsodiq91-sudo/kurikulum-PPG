@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\ActivitySchedule;
-use App\Models\OrganizationUnit;
+use App\Models\ActivityType;
 use App\Support\Sheets\ActivityScheduleSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -19,7 +20,8 @@ class ActivityScheduleController extends Controller
     {
         return view('activity-schedules.index', [
             'activitySchedules' => ActivitySchedule::with('organizationUnit')->latest()->paginate(25),
-            'organizationUnits' => OrganizationUnit::where('status', 'active')->get(),
+            'activityTypes' => ActivityType::query()->where('is_active', true)->ordered()->get(),
+            'typeLabels' => ActivityType::labels(),
         ]);
     }
 
@@ -32,7 +34,7 @@ class ActivityScheduleController extends Controller
 
     public function update(Request $request, ActivitySchedule $activitySchedule): RedirectResponse
     {
-        $activitySchedule->update($this->validatedSchedule($request));
+        $activitySchedule->update($this->validatedSchedule($request, $activitySchedule));
 
         return redirect()->route('activity-schedules.index')->with('success', 'Jadwal kegiatan berhasil diperbarui.');
     }
@@ -51,12 +53,16 @@ class ActivityScheduleController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function validatedSchedule(Request $request): array
+    private function validatedSchedule(Request $request, ?ActivitySchedule $existing = null): array
     {
+        $allowedTypes = ActivityType::query()->where('is_active', true)->pluck('code')
+            ->when($existing, fn ($codes) => $codes->push($existing->type))
+            ->unique()->all();
+
         $validated = $request->validate([
-            'organization_unit_id' => ['required', 'exists:organization_units,id'],
+            'organization_unit_id' => ['nullable', 'exists:organization_units,id'],
             'title' => ['required', 'string', 'max:255'],
-            'type' => ['required', 'string', 'max:50'],
+            'type' => ['required', 'string', 'max:50', Rule::in($allowedTypes)],
             'scheduled_at' => ['required', 'date'],
             'end_at' => ['nullable', 'date', 'after_or_equal:scheduled_at'],
             'location' => ['nullable', 'string', 'max:255'],

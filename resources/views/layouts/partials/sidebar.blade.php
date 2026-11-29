@@ -59,6 +59,7 @@
                     ['label' => 'Semester', 'route' => 'master-data.semesters.index'],
                     ['label' => 'Konversi Nilai', 'route' => 'master-data.grade-scales.index'],
                     ['label' => 'Dapukan', 'route' => 'master-data.dapukans.index'],
+                    ['label' => 'Tipe Kegiatan', 'route' => 'master-data.activity-types.index'],
                 ]],
                 ['label' => 'Kurikulum', 'icon' => 'book-open', 'items' => [
                     ['label' => 'Kategori Materi', 'route' => 'material-categories.index', 'permission' => ['view-learning-materials', 'manage-learning-materials']],

@@ -42,7 +42,7 @@ class ActivityExecutionSheet extends Sheet
     public function importRow(array $row): ?string
     {
         [$data, $error] = $this->validated($row, [
-            'schedule_organization_unit_code' => ['required', 'string', 'max:50'],
+            'schedule_organization_unit_code' => ['nullable', 'string', 'max:50'],
             'schedule_title' => ['required', 'string', 'max:255'],
             'schedule_scheduled_at' => ['required', 'date'],
             'actual_date' => ['required', 'date'],
@@ -56,15 +56,21 @@ class ActivityExecutionSheet extends Sheet
             return $error;
         }
 
-        $organizationUnit = OrganizationUnit::where('code', trim($data['schedule_organization_unit_code']))->first();
+        $unitCode = trim((string) ($data['schedule_organization_unit_code'] ?? ''));
+        $organizationUnit = $unitCode === '' ? null : OrganizationUnit::where('code', $unitCode)->first();
 
-        $schedule = $organizationUnit === null ? null : ActivitySchedule::where('organization_unit_id', $organizationUnit->id)
+        if ($unitCode !== '' && $organizationUnit === null) {
+            return 'Unit organisasi tidak ditemukan.';
+        }
+
+        $schedule = ActivitySchedule::query()
+            ->when($organizationUnit, fn ($query) => $query->where('organization_unit_id', $organizationUnit->id))
             ->where('title', trim($data['schedule_title']))
             ->whereDate('scheduled_at', $data['schedule_scheduled_at'])
             ->first();
 
         if ($schedule === null) {
-            return 'Jadwal program tidak ditemukan untuk unit organisasi, judul, dan tanggal tersebut.';
+            return 'Jadwal program tidak ditemukan untuk judul dan tanggal tersebut.';
         }
 
         ActivityExecution::updateOrCreate(

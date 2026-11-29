@@ -3,6 +3,7 @@
 namespace App\Support\Sheets;
 
 use App\Models\ActivitySchedule;
+use App\Models\ActivityType;
 use App\Models\OrganizationUnit;
 
 class ActivityScheduleSheet extends Sheet
@@ -37,7 +38,7 @@ class ActivityScheduleSheet extends Sheet
     public function importRow(array $row): ?string
     {
         [$data, $error] = $this->validated($row, [
-            'organization_unit_code' => ['required', 'string', 'max:50'],
+            'organization_unit_code' => ['nullable', 'string', 'max:50'],
             'title' => ['required', 'string', 'max:255'],
             'type' => ['required', 'string', 'max:50'],
             'scheduled_at' => ['required', 'date'],
@@ -51,17 +52,24 @@ class ActivityScheduleSheet extends Sheet
             return $error;
         }
 
-        $organizationUnit = OrganizationUnit::where('code', trim($data['organization_unit_code']))->first();
+        $organizationUnit = null;
 
-        if ($organizationUnit === null) {
-            return 'Unit organisasi tidak ditemukan.';
+        if (filled($data['organization_unit_code'] ?? null)) {
+            $organizationUnit = OrganizationUnit::where('code', trim($data['organization_unit_code']))->first();
+
+            if ($organizationUnit === null) {
+                return 'Unit organisasi tidak ditemukan.';
+            }
         }
+
+        $type = trim($data['type']);
+        $type = ActivityType::query()->whereRaw('lower(name) = ?', [mb_strtolower($type)])->value('code') ?? $type;
 
         ActivitySchedule::updateOrCreate(
             [
-                'organization_unit_id' => $organizationUnit->id,
+                'organization_unit_id' => $organizationUnit?->id,
                 'title' => trim($data['title']),
-                'type' => trim($data['type']),
+                'type' => $type,
                 'scheduled_at' => $data['scheduled_at'],
             ],
             [

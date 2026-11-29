@@ -48,6 +48,21 @@ class ActivityScheduleLandingTest extends TestCase
         $this->assertSame('Aula', $schedule->location);
     }
 
+    public function test_a_schedule_can_be_created_without_an_organization_unit(): void
+    {
+        $this->seed();
+        $admin = User::where('email', 'admin@ppg.test')->firstOrFail();
+
+        $this->actingAs($admin)->get(route('activity-schedules.index'))->assertOk()->assertDontSee('Unit Organisasi');
+
+        $this->actingAs($admin)->post(route('activity-schedules.store'), [
+            'title' => 'Munaqosah Serentak', 'type' => 'evaluation',
+            'scheduled_at' => '2026-12-01T08:00', 'end_at' => '2026-12-05T12:00', 'status' => 'planned',
+        ])->assertRedirect(route('activity-schedules.index'));
+
+        $this->assertDatabaseHas('activity_schedules', ['title' => 'Munaqosah Serentak', 'organization_unit_id' => null]);
+    }
+
     public function test_end_date_cannot_be_before_the_start_date(): void
     {
         $this->seed();

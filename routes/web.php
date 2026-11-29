@@ -203,6 +203,8 @@ Route::middleware(['auth', 'permission:view-master-data'])->group(function () {
         ->name('master-data.grade-scales.index');
     Route::get('/master-data/dapukans', [MasterDataController::class, 'dapukans'])
         ->name('master-data.dapukans.index');
+    Route::get('/master-data/activity-types', [MasterDataController::class, 'activityTypes'])
+        ->name('master-data.activity-types.index');
 });
 
 Route::middleware(['auth', 'permission:manage-master-data'])->group(function () {
@@ -260,6 +262,14 @@ Route::middleware(['auth', 'permission:manage-master-data'])->group(function () 
         ->name('master-data.dapukans.update');
     Route::delete('/master-data/dapukans/{dapukan}', [MasterDataController::class, 'destroyDapukan'])
         ->name('master-data.dapukans.destroy');
+    Route::post('/master-data/activity-types', [MasterDataController::class, 'storeActivityType'])
+        ->name('master-data.activity-types.store');
+    Route::put('/master-data/activity-types/{activityType}', [MasterDataController::class, 'updateActivityType'])
+        ->whereNumber('activityType')
+        ->name('master-data.activity-types.update');
+    Route::delete('/master-data/activity-types/{activityType}', [MasterDataController::class, 'destroyActivityType'])
+        ->whereNumber('activityType')
+        ->name('master-data.activity-types.destroy');
 });
 
 // Publicly reachable, read-only for anonymous visitors covered by the guest role permissions.

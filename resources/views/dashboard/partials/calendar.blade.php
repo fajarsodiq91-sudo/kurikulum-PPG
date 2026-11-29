@@ -248,7 +248,7 @@
 
         @if ($selectedPrograms->isNotEmpty())
             @php
-                $programTypeLabels = ['meeting' => 'Rapat', 'training' => 'Pelatihan', 'monitoring' => 'Monitoring', 'evaluation' => 'Evaluasi'];
+                $programTypeLabels = \App\Models\ActivityType::labels();
                 $programStatusLabels = ['planned' => 'Direncanakan', 'confirmed' => 'Dikonfirmasi', 'completed' => 'Selesai'];
             @endphp
             <div class="mt-3 space-y-2">

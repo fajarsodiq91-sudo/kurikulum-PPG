@@ -5,6 +5,8 @@ namespace App\Http\Controllers\MasterData;
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
+use App\Models\ActivitySchedule;
+use App\Models\ActivityType;
 use App\Models\ClassGrade;
 use App\Models\Dapukan;
 use App\Models\GradeScale;
@@ -26,6 +28,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -350,6 +353,59 @@ class MasterDataController extends Controller
     public function destroyGradeScale(GradeScale $gradeScale): RedirectResponse
     {
         return $this->delete($gradeScale, 'Konversi nilai berhasil dihapus.', 'grade-scales');
+    }
+
+    public function activityTypes(): View
+    {
+        $types = ActivityType::query()->ordered()->get();
+        $usage = ActivitySchedule::query()->whereIn('type', $types->pluck('code'))->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type');
+
+        return view('master-data.activity-types', ['activityTypes' => $types, 'usage' => $usage]);
+    }
+
+    public function storeActivityType(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255', 'unique:activity_types,name'],
+            'sort_order' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $baseCode = Str::slug($validated['name'], '_') ?: 'tipe';
+        $code = $baseCode;
+
+        for ($suffix = 2; ActivityType::where('code', $code)->exists(); $suffix++) {
+            $code = $baseCode.'_'.$suffix;
+        }
+
+        ActivityType::create([...$validated, 'code' => Str::limit($code, 50, ''), 'is_active' => true]);
+
+        return $this->success('Tipe kegiatan berhasil ditambahkan.', 'activity-types');
+    }
+
+    public function updateActivityType(Request $request, ActivityType $activityType): RedirectResponse
+    {
+        $activityType->update($request->validate([
+            'name' => ['required', 'string', 'max:255', Rule::unique('activity_types', 'name')->ignore($activityType->id)],
+            'sort_order' => ['required', 'integer', 'min:0'],
+            'is_active' => ['required', 'boolean'],
+        ]));
+
+        return $this->success('Tipe kegiatan berhasil diperbarui.', 'activity-types');
+    }
+
+    public function destroyActivityType(ActivityType $activityType): RedirectResponse
+    {
+        $usedBy = ActivitySchedule::where('type', $activityType->code)->count();
+
+        if ($usedBy > 0) {
+            return redirect()->route('master-data.activity-types.index')->withErrors([
+                'delete' => "Tipe \"{$activityType->name}\" masih dipakai oleh {$usedBy} jadwal program. Nonaktifkan saja agar tidak muncul lagi di pilihan.",
+            ]);
+        }
+
+        $activityType->delete();
+
+        return $this->success('Tipe kegiatan berhasil dihapus.', 'activity-types');
     }
 
     public function storeDapukan(Request $request): RedirectResponse

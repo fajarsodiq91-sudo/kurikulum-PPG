@@ -14,25 +14,15 @@
                 <form method="POST" action="{{ route('activity-schedules.store') }}">
                     @csrf
                     <div class="mb-4">
-                        <label class="block text-sm font-medium mb-2" for="organization_unit_id">Unit Organisasi</label>
-                        <select id="organization_unit_id" name="organization_unit_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
-                            <option value="">-- Pilih --</option>
-                            @foreach($organizationUnits as $unit)
-                                <option value="{{ $unit->id }}">{{ $unit->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-4">
                         <label class="block text-sm font-medium mb-2" for="title">Judul Kegiatan</label>
                         <input id="title" name="title" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
                     </div>
                     <div class="mb-4">
                         <label class="block text-sm font-medium mb-2" for="type">Tipe Kegiatan</label>
                         <select id="type" name="type" class="w-full rounded-lg border border-slate-300 px-3 py-2">
-                            <option value="meeting">Rapat</option>
-                            <option value="training">Pelatihan</option>
-                            <option value="monitoring">Monitoring</option>
-                            <option value="evaluation">Evaluasi</option>
+                            @foreach ($activityTypes as $activityType)
+                                <option value="{{ $activityType->code }}" @selected(old('type') === $activityType->code)>{{ $activityType->name }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="mb-4">
@@ -78,7 +68,6 @@
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Judul</th>
-                            <th class="py-3 pr-4">Unit</th>
                             <th class="py-3 pr-4">Tanggal</th>
                             <th class="py-3 pr-4">Landing Page</th>
                             @if (\App\Support\Access::can('manage-activity-schedules'))
@@ -90,7 +79,6 @@
                         @forelse($activitySchedules as $schedule)
                             <tr class="border-b border-slate-100">
                                 <td class="py-3 pr-4" data-primary>{{ $schedule->title }}</td>
-                                <td class="py-3 pr-4" data-label="Unit">{{ $schedule->organizationUnit?->name ?? '-' }}</td>
                                 @php
                                     $startsAt = \Illuminate\Support\Carbon::parse($schedule->scheduled_at);
                                     $endsAt = $schedule->end_at ? \Illuminate\Support\Carbon::parse($schedule->end_at) : null;
@@ -124,7 +112,6 @@
                                                 color="amber"
                                                 data-edit-activity-schedule
                                                 data-action="{{ route('activity-schedules.update', $schedule) }}"
-                                                data-organization-unit-id="{{ $schedule->organization_unit_id }}"
                                                 data-title="{{ $schedule->title }}"
                                                 data-type="{{ $schedule->type }}"
                                                 data-scheduled-at="{{ $startsAt->format('Y-m-d\TH:i') }}"
@@ -145,7 +132,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-6"><x-empty-state title="Belum ada jadwal kegiatan." class="border-none bg-transparent" /></td>
+                                <td colspan="4" class="py-6"><x-empty-state title="Belum ada jadwal kegiatan." class="border-none bg-transparent" /></td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -167,24 +154,15 @@
                         @csrf
                         @method('PUT')
                         <div class="mb-4">
-                            <label class="mb-2 block text-sm font-medium" for="edit_organization_unit_id">Unit Organisasi</label>
-                            <select id="edit_organization_unit_id" name="organization_unit_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
-                                @foreach ($organizationUnits as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-4">
                             <label class="mb-2 block text-sm font-medium" for="edit_title">Judul Kegiatan</label>
                             <input id="edit_title" name="title" type="text" required class="w-full rounded-lg border border-slate-300 px-3 py-2">
                         </div>
                         <div class="mb-4">
                             <label class="mb-2 block text-sm font-medium" for="edit_type">Tipe Kegiatan</label>
                             <select id="edit_type" name="type" class="w-full rounded-lg border border-slate-300 px-3 py-2">
-                                <option value="meeting">Rapat</option>
-                                <option value="training">Pelatihan</option>
-                                <option value="monitoring">Monitoring</option>
-                                <option value="evaluation">Evaluasi</option>
+                                @foreach ($activityTypes as $activityType)
+                                    <option value="{{ $activityType->code }}">{{ $activityType->name }}</option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="mb-4 grid gap-4 sm:grid-cols-2">
@@ -232,9 +210,10 @@
                 const modal = document.getElementById('edit-activity-schedule-modal');
                 const form = document.getElementById('edit-activity-schedule-form');
                 const setValue = (id, value) => { form.querySelector(id).value = value ?? ''; };
-                const ensureOption = (select, value) => {
+                const typeLabels = @json($typeLabels);
+                const ensureOption = (select, value, label = null) => {
                     if (value && ![...select.options].some((option) => option.value === value)) {
-                        select.add(new Option(value, value));
+                        select.add(new Option(label ? `${label} (nonaktif)` : value, value));
                     }
                     select.value = value;
                 };
@@ -249,9 +228,8 @@
                     button.addEventListener('click', () => {
                         const data = button.dataset;
                         form.action = data.action;
-                        ensureOption(form.querySelector('#edit_organization_unit_id'), data.organizationUnitId);
                         setValue('#edit_title', data.title);
-                        ensureOption(form.querySelector('#edit_type'), data.type);
+                        ensureOption(form.querySelector('#edit_type'), data.type, typeLabels[data.type]);
                         setValue('#edit_scheduled_at', data.scheduledAt);
                         setValue('#edit_end_at', data.endAt);
                         setValue('#edit_location', data.location);

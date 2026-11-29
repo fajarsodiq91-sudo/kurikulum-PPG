@@ -144,6 +144,22 @@ class SheetExportImportBatch3Test extends TestCase
         $this->assertFalse((bool) ActivitySchedule::where('title', 'Kemah')->value('show_on_landing'));
     }
 
+    public function test_schedule_and_execution_sheets_import_without_an_organization_unit_code(): void
+    {
+        $this->assertNull((new ActivityScheduleSheet)->importRow([
+            'organization_unit_code' => null, 'title' => 'Kemah', 'type' => 'training', 'scheduled_at' => '2026-07-01',
+            'end_at' => null, 'location' => null, 'status' => 'planned', 'notes' => null,
+        ]));
+        $schedule = ActivitySchedule::where('title', 'Kemah')->firstOrFail();
+        $this->assertNull($schedule->organization_unit_id);
+
+        $this->assertNull((new ActivityExecutionSheet)->importRow([
+            'schedule_organization_unit_code' => '', 'schedule_title' => 'Kemah', 'schedule_scheduled_at' => '2026-07-01',
+            'actual_date' => '2026-07-01', 'status' => 'completed', 'attendance_count' => 40, 'outcome' => 'Lancar', 'notes' => null,
+        ]));
+        $this->assertDatabaseHas('activity_executions', ['activity_schedule_id' => $schedule->id, 'attendance_count' => 40]);
+    }
+
     public function test_activity_execution_sheet_import_finds_the_matching_schedule(): void
     {
         $unit = OrganizationUnit::create(['name' => 'Bidang Kurikulum', 'code' => 'BK', 'unit_type' => 'bidang', 'status' => 'active']);
