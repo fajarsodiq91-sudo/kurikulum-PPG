@@ -159,3 +159,24 @@
         text-align: center;
     }
 }
+
+/* Uniform form feedback inside the app shell: brand focus ring, invalid state, required marker. */
+#app-main :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea):focus-visible {
+    border-color: var(--color-brand-500);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-brand-100);
+}
+
+#app-main :is(input, select, textarea)[aria-invalid="true"] {
+    border-color: var(--color-rose-500);
+    background-color: var(--color-rose-50);
+}
+
+#app-main :is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px var(--color-rose-100);
+}
+
+#app-main label:has(+ :is(input, select, textarea)[required], + div :is(input, select, textarea)[required])::after {
+    content: " *";
+    color: var(--color-rose-500);
+}

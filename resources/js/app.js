@@ -304,3 +304,54 @@ document.addEventListener('click', (event) => {
 		document.getElementById(trigger.dataset.clickTarget)?.click();
 	}
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+	const errorData = document.getElementById('validation-errors');
+
+	if (!errorData) {
+		return;
+	}
+
+	const fieldNamesFor = (key) => {
+		const [base, ...rest] = key.split('.');
+		const bracketed = base + rest.map((part) => `[${part}]`).join('');
+
+		return [key, bracketed, `${base}[]`];
+	};
+
+	const isVisible = (element) => element.offsetParent !== null || element.type === 'file';
+
+	let firstInvalid = null;
+
+	Object.entries(JSON.parse(errorData.textContent)).forEach(([key, messages]) => {
+		const candidates = fieldNamesFor(key)
+			.flatMap((name) => [...document.querySelectorAll(`#app-main [name="${CSS.escape(name)}"]`)])
+			.filter((element) => element.type !== 'hidden');
+		const field = candidates.find(isVisible) ?? candidates[0];
+
+		if (!field) {
+			return;
+		}
+
+		field.setAttribute('aria-invalid', 'true');
+
+		const anchor = field.parentElement?.classList.contains('relative') ? field.parentElement : field;
+		const next = anchor.nextElementSibling;
+		const hasOwnMessage = next && /text-(rose|red)-600/.test(next.className);
+
+		if (!hasOwnMessage) {
+			const message = document.createElement('p');
+			message.className = 'mt-1 text-sm text-rose-600';
+			message.dataset.inlineError = '';
+			message.textContent = messages[0];
+			anchor.after(message);
+		}
+
+		firstInvalid ??= field;
+	});
+
+	if (firstInvalid && isVisible(firstInvalid)) {
+		firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		firstInvalid.focus({ preventScroll: true });
+	}
+});

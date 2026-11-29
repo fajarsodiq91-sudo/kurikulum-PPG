@@ -26,5 +26,8 @@
             </main>
         </div>
     </div>
+    @if ($errors->any())
+        <script type="application/json" id="validation-errors">@json($errors->getMessages())</script>
+    @endif
 </body>
 </html>
