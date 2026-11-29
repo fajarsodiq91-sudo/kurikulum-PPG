@@ -65,8 +65,8 @@
             <h2 class="text-lg font-bold text-slate-950">Riwayat Komunikasi</h2>
             <p class="mt-1 text-sm text-slate-500">{{ $communications->total() }} catatan.</p>
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th class="py-3 pr-4 font-semibold">Tanggal</th>
@@ -80,12 +80,12 @@
                     <tbody>
                         @forelse ($communications as $communication)
                             <tr class="border-b border-slate-100 align-top last:border-0">
-                                <td class="py-3 pr-4 whitespace-nowrap">{{ $communication->communicated_at->format('d/m/Y') }}</td>
-                                <td class="py-3 pr-4">{{ $communication->generus?->full_name }}</td>
-                                <td class="py-3 pr-4">{{ $communication->guardian?->full_name ?? '-' }}</td>
-                                <td class="py-3 pr-4">{{ $communication->channel }}</td>
-                                <td class="py-3 pr-4"><span class="font-semibold text-slate-700">{{ $communication->subject }}</span><p class="whitespace-pre-line text-slate-600">{{ $communication->message }}</p></td>
-                                <td class="py-3">{{ $communication->teacher?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4 whitespace-nowrap" data-primary>{{ $communication->communicated_at->format('d/m/Y') }}</td>
+                                <td class="py-3 pr-4" data-label="Generus">{{ $communication->generus?->full_name }}</td>
+                                <td class="py-3 pr-4" data-label="Orang Tua / Wali">{{ $communication->guardian?->full_name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Saluran">{{ $communication->channel }}</td>
+                                <td class="py-3 pr-4" data-label="Isi"><span class="font-semibold text-slate-700">{{ $communication->subject }}</span><p class="whitespace-pre-line text-slate-600">{{ $communication->message }}</p></td>
+                                <td class="py-3" data-label="Dicatat oleh">{{ $communication->teacher?->name ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="6" class="py-10 text-center text-sm text-slate-500">Belum ada catatan komunikasi.</td></tr>

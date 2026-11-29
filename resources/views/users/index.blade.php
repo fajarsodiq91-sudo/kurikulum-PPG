@@ -47,8 +47,8 @@
             <h2 class="text-lg font-bold text-slate-950">Daftar Pengguna</h2>
             <p class="mt-1 text-sm text-slate-500">{{ $users->total() }} pengguna terdaftar.</p>
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th class="py-3 pr-4 font-semibold">Nama</th>
@@ -61,9 +61,9 @@
                     <tbody>
                         @forelse($users as $user)
                             <tr class="border-b border-slate-100 last:border-0">
-                                <td class="py-3 pr-4">{{ $user->name }}</td>
-                                <td class="py-3 pr-4">{{ $user->email }}</td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-primary>{{ $user->name }}</td>
+                                <td class="py-3 pr-4" data-label="Email">{{ $user->email }}</td>
+                                <td class="py-3 pr-4" data-label="Peran">
                                     @foreach ($user->roles as $role)
                                         <span class="mr-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700">{{ $role->name }}</span>
                                     @endforeach
@@ -71,14 +71,14 @@
                                         <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-label="Status">
                                     @php
                                         $statusLabels = ['active' => 'Aktif', 'pending' => 'Menunggu Persetujuan', 'inactive' => 'Nonaktif'];
                                         $statusColors = ['active' => 'emerald', 'pending' => 'amber', 'inactive' => 'slate'];
                                     @endphp
                                     <x-badge :color="$statusColors[$user->status] ?? 'slate'">{{ $statusLabels[$user->status] ?? 'Nonaktif' }}</x-badge>
                                 </td>
-                                <td class="py-3 text-right">
+                                <td class="py-3 text-right" data-actions>
                                     <a href="{{ route('users.edit', $user) }}" class="text-xs font-semibold text-amber-600 hover:text-amber-700">Ubah</a>
                                 </td>
                             </tr>

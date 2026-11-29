@@ -53,8 +53,8 @@
 
             <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Riwayat Komunikasi</h2>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Subjek</th>
@@ -65,9 +65,9 @@
                         <tbody>
                             @forelse($communications as $communication)
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4">{{ $communication->subject }}</td>
-                                    <td class="py-3 pr-4">{{ $communication->channel }}</td>
-                                    <td class="py-3 pr-4">{{ $communication->status }}</td>
+                                    <td class="py-3 pr-4" data-primary>{{ $communication->subject }}</td>
+                                    <td class="py-3 pr-4" data-label="Saluran">{{ $communication->channel }}</td>
+                                    <td class="py-3 pr-4" data-label="Status">{{ $communication->status }}</td>
                                 </tr>
                             @empty
                                 <tr>

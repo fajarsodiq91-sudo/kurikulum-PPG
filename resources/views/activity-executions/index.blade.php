@@ -53,16 +53,16 @@
 
         <x-card class="lg:col-span-2">
             <h2 class="mb-4 text-xl font-semibold">Riwayat Pelaksanaan</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead><tr class="border-b border-slate-200"><th class="py-3 pr-4">Kegiatan</th><th class="py-3 pr-4">Tanggal</th><th class="py-3 pr-4">Status</th><th class="py-3 pr-4">Hadir</th></tr></thead>
                     <tbody>
                         @forelse($activityExecutions as $execution)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $execution->activitySchedule?->title ?? '-' }}</td>
-                                <td class="py-3 pr-4">{{ $execution->actual_date }}</td>
-                                <td class="py-3 pr-4">{{ $execution->status }}</td>
-                                <td class="py-3 pr-4">{{ $execution->attendance_count }}</td>
+                                <td class="py-3 pr-4" data-primary>{{ $execution->activitySchedule?->title ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Tanggal">{{ $execution->actual_date }}</td>
+                                <td class="py-3 pr-4" data-label="Status">{{ $execution->status }}</td>
+                                <td class="py-3 pr-4" data-label="Hadir">{{ $execution->attendance_count }}</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="py-6"><x-empty-state title="Belum ada pelaksanaan kegiatan." class="border-none bg-transparent" /></td></tr>

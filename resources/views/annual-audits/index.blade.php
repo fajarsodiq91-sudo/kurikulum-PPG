@@ -70,8 +70,8 @@
 
         <x-card class="lg:col-span-2">
             <h2 class="mb-4 text-xl font-semibold">Riwayat Audit</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Generus</th>
@@ -82,9 +82,9 @@
                     <tbody>
                         @forelse($annualAudits as $audit)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $audit->generus?->full_name ?? '-' }}</td>
-                                <td class="py-3 pr-4">{{ $audit->audit_type }}</td>
-                                <td class="py-3 pr-4">{{ $audit->overall_status }}</td>
+                                <td class="py-3 pr-4" data-primary>{{ $audit->generus?->full_name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Tipe">{{ $audit->audit_type }}</td>
+                                <td class="py-3 pr-4" data-label="Status">{{ $audit->overall_status }}</td>
                             </tr>
                         @empty
                             <tr>

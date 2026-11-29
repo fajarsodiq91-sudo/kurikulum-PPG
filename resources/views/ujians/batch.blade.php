@@ -66,8 +66,8 @@
                     <input id="title" name="title" type="text" required value="{{ old('title', 'Ulangan '.ucfirst($type).' '.($semesters->firstWhere('id', $semesterId)?->name ?? '')) }}" class="w-full max-w-md rounded-lg border border-slate-300 px-3 py-2">
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Generus</th>
@@ -81,14 +81,14 @@
                             @forelse ($roster as $item)
                                 @php($recorded = $existing[$item->id] ?? null)
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4 font-medium text-slate-900">{{ $item->full_name }}</td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4 font-medium text-slate-900" data-primary>{{ $item->full_name }}</td>
+                                    <td class="py-3 pr-4" data-label="Nilai">
                                         <input type="number" step="0.01" min="0" max="100" name="scores[{{ $item->id }}][score]" value="{{ old("scores.{$item->id}.score", $recorded?->score) }}" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5">
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Hasil">
                                         <input type="text" name="scores[{{ $item->id }}][result]" value="{{ old("scores.{$item->id}.result", $recorded?->result) }}" placeholder="Otomatis" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5">
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Status">
                                         <select name="scores[{{ $item->id }}][status]" class="rounded-lg border border-slate-300 px-2 py-1.5">
                                             @php($currentStatus = old("scores.{$item->id}.status", $recorded?->status ?? 'completed'))
                                             <option value="scheduled" @selected($currentStatus === 'scheduled')>Terjadwal</option>
@@ -96,7 +96,7 @@
                                             <option value="failed" @selected($currentStatus === 'failed')>Gagal</option>
                                         </select>
                                     </td>
-                                    <td class="py-3">
+                                    <td class="py-3" data-label="Catatan">
                                         <input type="text" name="scores[{{ $item->id }}][notes]" value="{{ old("scores.{$item->id}.notes", $recorded?->notes) }}" class="w-full min-w-40 rounded-lg border border-slate-300 px-2 py-1.5">
                                     </td>
                                 </tr>

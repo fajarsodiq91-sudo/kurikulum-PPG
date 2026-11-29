@@ -55,8 +55,8 @@
             <h2 class="text-lg font-bold text-slate-950">Daftar Peran</h2>
             <p class="mt-1 text-sm text-slate-500">{{ $roles->total() }} peran terdaftar.</p>
 
-            <div class="mt-5 overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th class="py-3 pr-4 font-semibold">Nama</th>
@@ -69,21 +69,21 @@
                     <tbody>
                         @forelse($roles as $role)
                             <tr class="border-b border-slate-100 last:border-0">
-                                <td class="py-3 pr-4">{{ $role->name }}</td>
-                                <td class="py-3 pr-4 text-slate-500" title="Kode teknis peran">{{ $role->slug }}</td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-primary>{{ $role->name }}</td>
+                                <td class="py-3 pr-4 text-slate-500" title="Kode teknis peran" data-label="Kode">{{ $role->slug }}</td>
+                                <td class="py-3 pr-4" data-label="Status">
                                     <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $role->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
                                         {{ $role->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-label="Hak Akses">
                                     @forelse ($role->permissions as $permission)
                                         <span class="mr-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700">{{ $permissionLabels[$permission->slug] ?? $permission->name }}</span>
                                     @empty
                                         <span class="text-slate-400">-</span>
                                     @endforelse
                                 </td>
-                                <td class="py-3 text-right">
+                                <td class="py-3 text-right" data-actions>
                                     <a href="{{ route('roles.edit', $role) }}" class="text-xs font-semibold text-amber-600 hover:text-amber-700">Ubah</a>
                                 </td>
                             </tr>

@@ -119,8 +119,8 @@
 
             <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Sesi</h2>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Tanggal</th>
@@ -136,18 +136,18 @@
                             @forelse($sessions as $session)
                                 @php($isCompletable = $canManageAllSessions || in_array($session->id, $completableIds ?? [], true))
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4">{{ $session->session_date }}</td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-primary>{{ $session->session_date }}</td>
+                                    <td class="py-3 pr-4" data-label="Guru">
                                         {{ $session->teacher?->name ?? '-' }}
                                         @if (! $session->teacher_id)
                                             <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">Belum dilengkapi</span>
                                         @endif
                                     </td>
-                                    <td class="py-3 pr-4">{{ $session->material?->title ?? '-' }}</td>
-                                    <td class="py-3 pr-4">{{ $session->classGrade?->name ?? '-' }}</td>
-                                    <td class="py-3 pr-4">{{ $session->levelLabel() }}</td>
-                                    <td class="py-3 pr-4">{{ $session->status }}</td>
-                                    <td class="py-3 text-right whitespace-nowrap">
+                                    <td class="py-3 pr-4" data-label="Materi">{{ $session->material?->title ?? '-' }}</td>
+                                    <td class="py-3 pr-4" data-label="Kelas KBM">{{ $session->classGrade?->name ?? '-' }}</td>
+                                    <td class="py-3 pr-4" data-label="Tingkat">{{ $session->levelLabel() }}</td>
+                                    <td class="py-3 pr-4" data-label="Status">{{ $session->status }}</td>
+                                    <td class="py-3 text-right whitespace-nowrap" data-actions>
                                         @if ($isCompletable)
                                             <a href="{{ route('learning-sessions.edit', $session) }}" class="text-xs font-semibold text-brand-700 hover:text-brand-900">Lengkapi</a>
                                         @endif

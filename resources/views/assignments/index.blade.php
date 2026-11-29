@@ -70,8 +70,8 @@
 
         <x-card class="lg:col-span-2">
             <h2 class="mb-4 text-xl font-semibold">Daftar Penugasan</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Judul</th>
@@ -82,9 +82,9 @@
                     <tbody>
                         @forelse($assignments as $assignment)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $assignment->assignment_title }}</td>
-                                <td class="py-3 pr-4">{{ $assignment->organizationUnit?->name ?? '-' }}</td>
-                                <td class="py-3 pr-4">{{ $assignment->teacher?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-primary>{{ $assignment->assignment_title }}</td>
+                                <td class="py-3 pr-4" data-label="Unit">{{ $assignment->organizationUnit?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Guru">{{ $assignment->teacher?->name ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>

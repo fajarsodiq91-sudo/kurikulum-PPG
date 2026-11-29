@@ -161,8 +161,8 @@
         <div class="grid gap-6">
             <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Riwayat Progress</h2>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Generus</th>
@@ -176,11 +176,11 @@
                         <tbody>
                             @forelse($progressTracks as $track)
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4">{{ $track->generus?->full_name ?? '-' }}</td>
-                                    <td class="py-3 pr-4">{{ $track->period_label }}</td>
-                                    <td class="py-3 pr-4">{{ $track->overall_status }}</td>
+                                    <td class="py-3 pr-4" data-primary>{{ $track->generus?->full_name ?? '-' }}</td>
+                                    <td class="py-3 pr-4" data-label="Periode">{{ $track->period_label }}</td>
+                                    <td class="py-3 pr-4" data-label="Status">{{ $track->overall_status }}</td>
                                     @if (\App\Support\Access::can('manage-progress-tracking'))
-                                        <td class="py-3 pr-4 text-right">
+                                        <td class="py-3 pr-4 text-right" data-actions>
                                             <div class="flex items-center justify-end gap-1">
                                                 <x-action-icon
                                                     type="button"

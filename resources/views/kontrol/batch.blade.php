@@ -133,8 +133,8 @@
 
                 @foreach($selectedMaterials as $materialItem)
                     <h3 class="mb-3 mt-6 text-sm font-semibold text-slate-900 first:mt-0">{{ $materialItem->title }}</h3>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full text-left text-sm">
+                    <div class="overflow-auto sm:max-h-[70vh]">
+                        <table class="data-table min-w-full text-left text-sm">
                             <thead>
                                 <tr class="border-b border-slate-200">
                                     <th class="py-3 pr-4">Generus</th>
@@ -148,14 +148,14 @@
                                 @forelse ($roster as $item)
                                     @php($recorded = $existing[$materialItem->id][$item->id] ?? null)
                                     <tr class="border-b border-slate-100">
-                                        <td class="py-3 pr-4 font-medium text-slate-900">{{ $item->full_name }}</td>
-                                        <td class="py-3 pr-4">
+                                        <td class="py-3 pr-4 font-medium text-slate-900" data-primary>{{ $item->full_name }}</td>
+                                        <td class="py-3 pr-4" data-label="Nilai">
                                             <input type="number" step="0.01" min="0" max="100" name="scores[{{ $materialItem->id }}][{{ $item->id }}][score]" value="{{ old("scores.{$materialItem->id}.{$item->id}.score", $recorded?->score) }}" class="w-24 rounded-lg border border-slate-300 px-2 py-1.5">
                                         </td>
-                                        <td class="py-3 pr-4">
+                                        <td class="py-3 pr-4" data-label="Hasil">
                                             <input type="text" name="scores[{{ $materialItem->id }}][{{ $item->id }}][result]" value="{{ old("scores.{$materialItem->id}.{$item->id}.result", $recorded?->result) }}" placeholder="Otomatis" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5">
                                         </td>
-                                        <td class="py-3 pr-4">
+                                        <td class="py-3 pr-4" data-label="Status">
                                             <select name="scores[{{ $materialItem->id }}][{{ $item->id }}][status]" class="rounded-lg border border-slate-300 px-2 py-1.5">
                                                 @php($currentStatus = old("scores.{$materialItem->id}.{$item->id}.status", $recorded?->status ?? 'completed'))
                                                 <option value="scheduled" @selected($currentStatus === 'scheduled')>Terjadwal</option>
@@ -163,7 +163,7 @@
                                                 <option value="failed" @selected($currentStatus === 'failed')>Gagal</option>
                                             </select>
                                         </td>
-                                        <td class="py-3">
+                                        <td class="py-3" data-label="Catatan">
                                             <input type="text" name="scores[{{ $materialItem->id }}][{{ $item->id }}][notes]" value="{{ old("scores.{$materialItem->id}.{$item->id}.notes", $recorded?->notes) }}" class="w-full min-w-40 rounded-lg border border-slate-300 px-2 py-1.5">
                                         </td>
                                     </tr>

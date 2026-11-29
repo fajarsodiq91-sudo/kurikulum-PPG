@@ -210,7 +210,7 @@
             <x-empty-state title="Belum ada notulen." class="mb-6 border-none bg-transparent" />
         @else
             <x-card class="overflow-x-auto p-0">
-                <table class="min-w-full text-left text-sm">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th class="w-10 px-4 py-3"><span class="sr-only">Selesai</span></th>
@@ -231,36 +231,36 @@
                                 data-bucket="{{ $bucketLabel }}"
                                 data-search="{{ \Illuminate\Support\Str::lower($notulen->title.' '.$notulen->content) }}"
                             >
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-label="Selesai">
                                     <form method="POST" action="{{ route('notulen.toggle', $notulen) }}">
                                         @csrf
                                         @method('PATCH')
                                         <input type="checkbox" onchange="this.form.requestSubmit()" @checked($notulen->is_done) class="h-4 w-4 rounded border-slate-300" aria-label="Tandai sudah dikerjakan">
                                     </form>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-primary>
                                     <p class="font-medium {{ $notulen->is_done ? 'text-slate-400 line-through' : 'text-slate-900' }}">{{ $notulen->title }}</p>
                                     @if ($notulen->content && $notulen->content !== $notulen->title)
                                         <p class="mt-0.5 max-w-xs truncate text-xs text-slate-500">{{ $notulen->content }}</p>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $bucketLabel }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-slate-600" data-label="Kategori">{{ $bucketLabel }}</td>
+                                <td class="px-4 py-3" data-label="Musyawaroh">
                                     @if ($notulen->musyawaroh)
                                         <a href="{{ route('musyawaroh.show', $notulen->musyawaroh) }}" class="text-xs font-medium text-brand-600 hover:underline">{{ $notulen->musyawaroh->title ?: 'Musyawaroh' }}</a>
                                     @else
                                         <span class="text-xs text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-label="Status">
                                     @if ($notulen->status === \App\Models\Notulen::STATUS_FINAL)
                                         <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-700">Terkirim</span>
                                     @else
                                         <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-700">Draft</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $notulen->createdBy?->name ?? '-' }}</td>
-                                <td class="px-4 py-3 text-right">
+                                <td class="px-4 py-3 text-slate-600" data-label="Oleh">{{ $notulen->createdBy?->name ?? '-' }}</td>
+                                <td class="px-4 py-3 text-right" data-actions>
                                     @if ($notulen->isEditableBy($user))
                                         <form method="POST" action="{{ route('notulen.destroy', $notulen) }}" onsubmit="return confirm('Hapus notulen ini?')">
                                             @csrf
@@ -348,7 +348,7 @@
             <x-empty-state title="Belum ada tugas." class="border-none bg-transparent" />
         @else
             <x-card class="overflow-x-auto p-0" data-bucket-section>
-                <table class="min-w-full text-left text-sm">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                         <tr>
                             <th class="px-4 py-3 font-semibold">Judul</th>
@@ -372,7 +372,7 @@
                                 data-priority="{{ $task->priority }}"
                                 data-assignee-ids="{{ $task->assignees->pluck('id')->implode(',') }}"
                             >
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-primary>
                                     <p class="font-medium text-slate-900">{{ $task->title }}</p>
                                     @if ($task->description)
                                         <p class="mt-0.5 max-w-xs truncate text-xs text-slate-500">{{ $task->description }}</p>
@@ -388,11 +388,11 @@
                                         </div>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $task->bucket ?: '-' }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-slate-600" data-label="Kategori">{{ $task->bucket ?: '-' }}</td>
+                                <td class="px-4 py-3" data-label="Prioritas">
                                     <span class="rounded-full px-2 py-0.5 text-[11px] font-medium {{ $priorityMeta[$task->priority]['class'] ?? 'bg-slate-100 text-slate-600' }}">{{ $priorityMeta[$task->priority]['label'] ?? $task->priority }}</span>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3" data-label="Status">
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         @if ($meta)
                                             <span class="rounded-full px-2 py-0.5 text-[11px] font-medium {{ $meta['class'] }}">{{ $meta['label'] }}</span>
@@ -402,10 +402,10 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $task->assignees->pluck('name')->join(', ') }}</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $task->assignedBy?->name ?? '-' }}</td>
-                                <td class="px-4 py-3 {{ $isOverdue ? 'font-medium text-rose-600' : 'text-slate-600' }}">{{ $task->due_date?->translatedFormat('d M Y') ?? '-' }}</td>
-                                <td class="px-4 py-3 text-right">
+                                <td class="px-4 py-3 text-slate-600" data-label="Untuk">{{ $task->assignees->pluck('name')->join(', ') }}</td>
+                                <td class="px-4 py-3 text-slate-600" data-label="Dari">{{ $task->assignedBy?->name ?? '-' }}</td>
+                                <td class="px-4 py-3 {{ $isOverdue ? 'font-medium text-rose-600' : 'text-slate-600' }}" data-label="Jatuh Tempo">{{ $task->due_date?->translatedFormat('d M Y') ?? '-' }}</td>
+                                <td class="px-4 py-3 text-right" data-actions>
                                     <div class="flex items-center justify-end gap-2">
                                         @if ($task->isStatusUpdatableBy($user) && $meta)
                                             @if ($meta['next'])

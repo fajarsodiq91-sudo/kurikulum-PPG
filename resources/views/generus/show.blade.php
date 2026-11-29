@@ -76,8 +76,8 @@
 
     <section class="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h3 class="text-lg font-bold text-slate-950">Riwayat Penempatan</h3>
-        <div class="mt-5 overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
+        <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+            <table class="data-table min-w-full text-left text-sm">
                 <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                     <tr>
                         <th class="py-3 pr-4 font-semibold">Daerah / Desa / Kelompok</th>
@@ -90,11 +90,11 @@
                 <tbody>
                     @forelse ($generus->assignments as $assignment)
                         <tr class="border-b border-slate-100 last:border-0">
-                            <td class="py-3 pr-4">{{ $assignment->region?->name ?? '-' }} / {{ $assignment->village?->name ?? '-' }} / {{ $assignment->group?->name ?? '-' }}</td>
-                            <td class="py-3 pr-4">{{ $assignment->level?->name ?? '-' }}</td>
-                            <td class="py-3 pr-4">{{ $assignment->assigned_at ? \Illuminate\Support\Carbon::parse($assignment->assigned_at)->format('d/m/Y') : '-' }}</td>
-                            <td class="py-3 pr-4">{{ $assignment->ended_at ? \Illuminate\Support\Carbon::parse($assignment->ended_at)->format('d/m/Y') : '-' }}</td>
-                            <td class="py-3 pr-4 text-slate-600">{{ $assignment->notes ?? '-' }}</td>
+                            <td class="py-3 pr-4" data-primary>{{ $assignment->region?->name ?? '-' }} / {{ $assignment->village?->name ?? '-' }} / {{ $assignment->group?->name ?? '-' }}</td>
+                            <td class="py-3 pr-4" data-label="Jenjang">{{ $assignment->level?->name ?? '-' }}</td>
+                            <td class="py-3 pr-4" data-label="Mulai">{{ $assignment->assigned_at ? \Illuminate\Support\Carbon::parse($assignment->assigned_at)->format('d/m/Y') : '-' }}</td>
+                            <td class="py-3 pr-4" data-label="Selesai">{{ $assignment->ended_at ? \Illuminate\Support\Carbon::parse($assignment->ended_at)->format('d/m/Y') : '-' }}</td>
+                            <td class="py-3 pr-4 text-slate-600" data-label="Catatan">{{ $assignment->notes ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr>

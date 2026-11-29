@@ -66,8 +66,8 @@
 
         <x-card class="lg:col-span-2">
             <h2 class="mb-4 text-xl font-semibold">Daftar Kegiatan</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Judul</th>
@@ -78,9 +78,9 @@
                     <tbody>
                         @forelse($activitySchedules as $schedule)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $schedule->title }}</td>
-                                <td class="py-3 pr-4">{{ $schedule->organizationUnit?->name ?? '-' }}</td>
-                                <td class="py-3 pr-4">{{ $schedule->scheduled_at }}</td>
+                                <td class="py-3 pr-4" data-primary>{{ $schedule->title }}</td>
+                                <td class="py-3 pr-4" data-label="Unit">{{ $schedule->organizationUnit?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Tanggal">{{ $schedule->scheduled_at }}</td>
                             </tr>
                         @empty
                             <tr>

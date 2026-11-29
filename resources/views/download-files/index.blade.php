@@ -106,8 +106,8 @@
     <div class="grid gap-6">
         <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
             <h2 class="text-xl font-semibold mb-4">Daftar File</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Judul</th>
@@ -119,16 +119,16 @@
                     <tbody>
                         @forelse($files as $file)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4 font-medium text-slate-900">{{ $file->title }}</td>
-                                <td class="py-3 pr-4 text-slate-500">{{ $file->description }}</td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4 font-medium text-slate-900" data-primary>{{ $file->title }}</td>
+                                <td class="py-3 pr-4 text-slate-500" data-label="Deskripsi">{{ $file->description }}</td>
+                                <td class="py-3 pr-4" data-label="Status">
                                     @if($file->is_active)
                                         <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Aktif</span>
                                     @else
                                         <span class="rounded-full bg-slate-200 px-2 py-1 text-xs font-medium text-slate-600">Nonaktif</span>
                                     @endif
                                 </td>
-                                <td class="py-3 pr-4 text-right">
+                                <td class="py-3 pr-4 text-right" data-actions>
                                     <div class="flex items-center justify-end gap-1">
                                         <a href="{{ $file->file_url }}" target="_blank" rel="noopener" class="inline-flex items-center justify-center rounded-md px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-50">
                                             Download

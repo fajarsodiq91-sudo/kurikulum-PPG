@@ -9,8 +9,8 @@
         <h2 class="text-lg font-bold text-slate-950">Menunggu Persetujuan</h2>
         <p class="mt-1 text-sm text-slate-500">{{ $users->total() }} pendaftaran menunggu.</p>
 
-        <div class="mt-5 overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
+        <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+            <table class="data-table min-w-full text-left text-sm">
                 <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                     <tr>
                         <th class="py-3 pr-4 font-semibold">Nama</th>
@@ -33,15 +33,15 @@
                             };
                         @endphp
                         <tr class="border-b border-slate-100 last:border-0">
-                            <td class="py-3 pr-4">{{ $user->name }}</td>
-                            <td class="py-3 pr-4">{{ $user->email }}</td>
-                            <td class="py-3 pr-4">
+                            <td class="py-3 pr-4" data-primary>{{ $user->name }}</td>
+                            <td class="py-3 pr-4" data-label="Email">{{ $user->email }}</td>
+                            <td class="py-3 pr-4" data-label="Peran &amp; Dapukan">
                                 <span class="mr-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700">{{ $role?->name }}</span>
                                 <span class="text-slate-500">{{ $pivot?->dapukan_id ? ($dapukans[$pivot->dapukan_id] ?? '-') : '-' }}</span>
                             </td>
-                            <td class="py-3 pr-4">{{ $scopeLabel }}</td>
-                            <td class="py-3 pr-4 text-slate-500">{{ $user->created_at?->format('d M Y') }}</td>
-                            <td class="py-3 text-right">
+                            <td class="py-3 pr-4" data-label="Cakupan">{{ $scopeLabel }}</td>
+                            <td class="py-3 pr-4 text-slate-500" data-label="Mendaftar">{{ $user->created_at?->format('d M Y') }}</td>
+                            <td class="py-3 text-right" data-actions>
                                 <form method="POST" action="{{ route('registrations.approve', $user) }}" class="inline">
                                     @csrf
                                     <button type="submit" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Setujui</button>
@@ -70,8 +70,8 @@
         <h2 class="text-lg font-bold text-slate-950">Pengajuan Peran Tambahan</h2>
         <p class="mt-1 text-sm text-slate-500">{{ $additionalRoleUsers->total() }} pengajuan menunggu dari anggota yang sudah aktif.</p>
 
-        <div class="mt-5 overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
+        <div class="mt-5 overflow-auto sm:max-h-[70vh]">
+            <table class="data-table min-w-full text-left text-sm">
                 <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">
                     <tr>
                         <th class="py-3 pr-4 font-semibold">Nama</th>
@@ -93,14 +93,14 @@
                                 };
                             @endphp
                             <tr class="border-b border-slate-100 last:border-0">
-                                <td class="py-3 pr-4">{{ $user->name }}</td>
-                                <td class="py-3 pr-4">{{ $user->email }}</td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-primary>{{ $user->name }}</td>
+                                <td class="py-3 pr-4" data-label="Email">{{ $user->email }}</td>
+                                <td class="py-3 pr-4" data-label="Peran &amp; Dapukan">
                                     <span class="mr-1 inline-flex rounded-full bg-amber-100 px-2 py-1 text-[10px] font-semibold text-amber-700">{{ $role->name }}</span>
                                     <span class="text-slate-500">{{ $pivot->dapukan_id ? ($dapukans[$pivot->dapukan_id] ?? '-') : '-' }}</span>
                                 </td>
-                                <td class="py-3 pr-4">{{ $scopeLabel }}</td>
-                                <td class="py-3 text-right">
+                                <td class="py-3 pr-4" data-label="Cakupan">{{ $scopeLabel }}</td>
+                                <td class="py-3 text-right" data-actions>
                                     <form method="POST" action="{{ route('registrations.roles.approve', [$user, $role]) }}" class="inline">
                                         @csrf
                                         <button type="submit" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">Setujui</button>

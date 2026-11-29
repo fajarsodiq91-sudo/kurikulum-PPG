@@ -117,8 +117,8 @@
     <div class="grid gap-6">
         <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
             <h2 class="text-xl font-semibold mb-4">Daftar Bab</h2>
-            <div class="overflow-x-auto">
-                <table class="min-w-full text-left text-sm">
+            <div class="overflow-auto sm:max-h-[70vh]">
+                <table class="data-table min-w-full text-left text-sm">
                     <thead>
                         <tr class="border-b border-slate-200">
                             <th class="py-3 pr-4">Kelas</th>
@@ -135,12 +135,12 @@
                     <tbody>
                         @forelse($chapters as $chapter)
                             <tr class="border-b border-slate-100">
-                                <td class="py-3 pr-4">{{ $chapter->materialCategory->classGrade?->name }}</td>
-                                <td class="py-3 pr-4">{{ $chapter->materialCategory->semester?->name }}</td>
-                                <td class="py-3 pr-4">{{ $chapter->materialCategory->name }}</td>
-                                <td class="py-3 pr-4">{{ $chapter->name }}</td>
-                                <td class="py-3 pr-4">{{ $chapter->code }}</td>
-                                <td class="py-3 pr-4">
+                                <td class="py-3 pr-4" data-primary>{{ $chapter->materialCategory->classGrade?->name }}</td>
+                                <td class="py-3 pr-4" data-label="Semester">{{ $chapter->materialCategory->semester?->name }}</td>
+                                <td class="py-3 pr-4" data-label="Kategori">{{ $chapter->materialCategory->name }}</td>
+                                <td class="py-3 pr-4" data-label="Bab">{{ $chapter->name }}</td>
+                                <td class="py-3 pr-4" data-label="Kode">{{ $chapter->code }}</td>
+                                <td class="py-3 pr-4" data-label="Status">
                                     @if($chapter->is_active)
                                         <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700">Aktif</span>
                                     @else
@@ -148,7 +148,7 @@
                                     @endif
                                 </td>
                                 @if (\App\Support\Access::can('manage-learning-materials'))
-                                    <td class="py-3 pr-4 text-right">
+                                    <td class="py-3 pr-4 text-right" data-actions>
                                         <div class="flex items-center justify-end gap-1">
                                             <x-action-icon
                                                 type="button"

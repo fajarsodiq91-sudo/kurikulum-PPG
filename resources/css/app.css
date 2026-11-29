@@ -82,6 +82,18 @@
     background-color: rgb(242 248 250 / 0.9);
 }
 
+@media (min-width: 640px) {
+    .data-table th:first-child,
+    .data-table td:first-child {
+        padding-left: 0.75rem;
+    }
+
+    .data-table th:last-child,
+    .data-table td:last-child {
+        padding-right: 0.75rem;
+    }
+}
+
 @media (max-width: 639px) {
     .data-table,
     .data-table tbody,

@@ -71,8 +71,8 @@
                     </div>
                 @endif
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Generus</th>
@@ -88,19 +88,19 @@
                                 @php($recorded = $existing[$item->id] ?? null)
                                 @php($isOpen = $type !== 'semester-final' || in_array($item->learning_class_id, $openClassGradeIds, true))
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4 font-medium text-slate-900">
+                                    <td class="py-3 pr-4 font-medium text-slate-900" data-primary>
                                         {{ $item->full_name }}
                                         @unless ($isOpen)
                                             <span class="ml-1 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-600">Belum dibuka</span>
                                         @endunless
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Nilai">
                                         <input type="number" step="0.01" min="0" max="100" name="scores[{{ $item->id }}][score]" value="{{ old("scores.{$item->id}.score", $recorded?->score) }}" @disabled(! $isOpen) class="w-24 rounded-lg border border-slate-300 px-2 py-1.5 disabled:bg-slate-100">
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Hasil">
                                         <input type="text" name="scores[{{ $item->id }}][result]" value="{{ old("scores.{$item->id}.result", $recorded?->result) }}" placeholder="Otomatis" @disabled(! $isOpen) class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 disabled:bg-slate-100">
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Keputusan">
                                         <select name="scores[{{ $item->id }}][decision]" @disabled(! $isOpen) class="rounded-lg border border-slate-300 px-2 py-1.5 disabled:bg-slate-100">
                                             @php($currentDecision = old("scores.{$item->id}.decision", $recorded?->decision))
                                             <option value="">-- Belum --</option>
@@ -108,7 +108,7 @@
                                             <option value="tinggal" @selected($currentDecision === 'tinggal')>Tinggal Kelas</option>
                                         </select>
                                     </td>
-                                    <td class="py-3 pr-4">
+                                    <td class="py-3 pr-4" data-label="Status">
                                         <select name="scores[{{ $item->id }}][status]" @disabled(! $isOpen) class="rounded-lg border border-slate-300 px-2 py-1.5 disabled:bg-slate-100">
                                             @php($currentStatus = old("scores.{$item->id}.status", $recorded?->status ?? 'completed'))
                                             <option value="scheduled" @selected($currentStatus === 'scheduled')>Terjadwal</option>
@@ -116,7 +116,7 @@
                                             <option value="failed" @selected($currentStatus === 'failed')>Gagal</option>
                                         </select>
                                     </td>
-                                    <td class="py-3">
+                                    <td class="py-3" data-label="Catatan">
                                         <input type="text" name="scores[{{ $item->id }}][notes]" value="{{ old("scores.{$item->id}.notes", $recorded?->notes) }}" @disabled(! $isOpen) class="w-full min-w-40 rounded-lg border border-slate-300 px-2 py-1.5 disabled:bg-slate-100">
                                     </td>
                                 </tr>

@@ -126,8 +126,8 @@
         <h3 class="text-lg font-semibold text-slate-950">Daftar Unit Organisasi</h3>
         <p class="mt-1 text-sm text-slate-500">Unit organisasi dengan status "Aktif" akan muncul sebagai pilihan pada form Penempatan.</p>
 
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-sm">
+        <div class="mt-4 overflow-auto sm:max-h-[70vh]">
+            <table class="data-table w-full text-sm">
                 <thead>
                     <tr class="border-b border-slate-200 text-left text-xs font-semibold uppercase text-slate-500">
                         <th class="py-2">Nama</th>
@@ -140,11 +140,11 @@
                 <tbody>
                     @forelse ($organizationUnits as $unit)
                         <tr class="border-b border-slate-100">
-                            <td class="py-2">{{ $unit->name }}</td>
-                            <td class="py-2">{{ $unit->code }}</td>
-                            <td class="py-2">{{ $unit->unit_type }}</td>
-                            <td class="py-2">{{ $unit->leader_name ?? '-' }}</td>
-                            <td class="py-2">
+                            <td class="py-2" data-primary>{{ $unit->name }}</td>
+                            <td class="py-2" data-label="Kode">{{ $unit->code }}</td>
+                            <td class="py-2" data-label="Jenis">{{ $unit->unit_type }}</td>
+                            <td class="py-2" data-label="Pimpinan">{{ $unit->leader_name ?? '-' }}</td>
+                            <td class="py-2" data-label="Status">
                                 <span class="rounded-full px-2 py-0.5 text-xs font-medium {{ $unit->status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
                                     {{ $unit->status === 'active' ? 'Aktif' : $unit->status }}
                                 </span>

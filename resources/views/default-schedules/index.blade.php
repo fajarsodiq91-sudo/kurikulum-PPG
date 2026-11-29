@@ -121,8 +121,8 @@
                                 <button type="submit" class="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-500">Tambah Libur</button>
                             </form>
 
-                            <div class="mt-4 overflow-x-auto">
-                                <table class="min-w-full text-left text-sm">
+                            <div class="mt-4 overflow-auto sm:max-h-[70vh]">
+                                <table class="data-table min-w-full text-left text-sm">
                                     <thead>
                                         <tr class="border-b border-slate-200">
                                             <th class="py-2 pr-4">Tanggal</th>
@@ -133,9 +133,9 @@
                                     <tbody>
                                         @forelse ($schedule->exceptions->sortBy('exception_date') as $exception)
                                             <tr class="border-b border-slate-100">
-                                                <td class="py-2 pr-4">{{ $exception->exception_date->translatedFormat('d F Y') }}</td>
-                                                <td class="py-2 pr-4">{{ $exception->reason ?? '-' }}</td>
-                                                <td class="py-2 text-right">
+                                                <td class="py-2 pr-4" data-primary>{{ $exception->exception_date->translatedFormat('d F Y') }}</td>
+                                                <td class="py-2 pr-4" data-label="Keterangan">{{ $exception->reason ?? '-' }}</td>
+                                                <td class="py-2 text-right" data-actions>
                                                     <form method="POST" action="{{ route('default-schedules.exceptions.destroy', $exception) }}">
                                                         @csrf
                                                         @method('DELETE')

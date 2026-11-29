@@ -66,8 +66,8 @@
 
             <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Pelatihan</h2>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Judul</th>
@@ -78,9 +78,9 @@
                         <tbody>
                             @forelse($trainings as $training)
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4">{{ $training->title }}</td>
-                                    <td class="py-3 pr-4">{{ $training->type }}</td>
-                                    <td class="py-3 pr-4">{{ $training->status }}</td>
+                                    <td class="py-3 pr-4" data-primary>{{ $training->title }}</td>
+                                    <td class="py-3 pr-4" data-label="Tipe">{{ $training->type }}</td>
+                                    <td class="py-3 pr-4" data-label="Status">{{ $training->status }}</td>
                                 </tr>
                             @empty
                                 <tr>

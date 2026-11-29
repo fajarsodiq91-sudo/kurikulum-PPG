@@ -71,8 +71,8 @@
 
             <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Milestone</h2>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full text-left text-sm">
+                <div class="overflow-auto sm:max-h-[70vh]">
+                    <table class="data-table min-w-full text-left text-sm">
                         <thead>
                             <tr class="border-b border-slate-200">
                                 <th class="py-3 pr-4">Generus</th>
@@ -83,9 +83,9 @@
                         <tbody>
                             @forelse($milestones as $milestone)
                                 <tr class="border-b border-slate-100">
-                                    <td class="py-3 pr-4">{{ $milestone->generus?->full_name ?? '-' }}</td>
-                                    <td class="py-3 pr-4">{{ $milestone->title }}</td>
-                                    <td class="py-3 pr-4">{{ $milestone->status }}</td>
+                                    <td class="py-3 pr-4" data-label="Generus">{{ $milestone->generus?->full_name ?? '-' }}</td>
+                                    <td class="py-3 pr-4" data-primary>{{ $milestone->title }}</td>
+                                    <td class="py-3 pr-4" data-label="Status">{{ $milestone->status }}</td>
                                 </tr>
                             @empty
                                 <tr>
