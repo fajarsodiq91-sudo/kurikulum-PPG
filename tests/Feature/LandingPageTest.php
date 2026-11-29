@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\ActivitySchedule;
 use App\Models\Announcement;
 use App\Models\Generus;
+use App\Models\OrganizationUnit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -105,6 +107,27 @@ class LandingPageTest extends TestCase
         $this->get('/?tahun=2027')->assertOk()
             ->assertSee('title="Acara Tahun Depan"', false)
             ->assertDontSee('title="Kemah Generus"', false);
+    }
+
+    public function test_public_activity_schedules_span_their_days_on_the_landing_calendar(): void
+    {
+        $this->travelTo(now()->setDate(2026, 12, 2)->setTime(9, 0));
+        $unit = OrganizationUnit::create(['name' => 'Bidang Pendidikan', 'code' => 'BP', 'status' => 'active']);
+        $program = fn (string $title, string $start, ?string $end, bool $public) => ActivitySchedule::create([
+            'organization_unit_id' => $unit->id, 'title' => $title, 'type' => 'evaluation', 'scheduled_at' => $start,
+            'end_at' => $end, 'status' => 'planned', 'show_on_landing' => $public,
+        ]);
+        $program('Munaqosah Serentak', '2026-12-01 08:00:00', '2026-12-05 12:00:00', true);
+        $program('Rapat Pengurus', '2026-12-10 19:00:00', null, false);
+
+        $page = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(5, substr_count($page, 'title="Munaqosah Serentak"'));
+        $this->assertStringNotContainsString('Rapat Pengurus', $page);
+
+        $agenda = str($page)->between('Agenda Bulan Ini', 'Tahun sebelumnya');
+        $this->assertStringContainsString('Munaqosah Serentak', $agenda);
+        $this->assertStringContainsString('Sedang berlangsung', $agenda);
     }
 
     public function test_landing_page_hides_the_news_section_when_no_announcement_is_marked(): void

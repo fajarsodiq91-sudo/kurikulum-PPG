@@ -128,6 +128,22 @@ class SheetExportImportBatch3Test extends TestCase
         $this->assertDatabaseHas('activity_schedules', ['organization_unit_id' => $unit->id, 'title' => 'Rapat Koordinasi']);
     }
 
+    public function test_activity_schedule_sheet_import_sets_the_landing_flag_only_when_the_column_is_filled(): void
+    {
+        OrganizationUnit::create(['name' => 'Bidang Kurikulum', 'code' => 'BK', 'unit_type' => 'bidang', 'status' => 'active']);
+        $sheet = new ActivityScheduleSheet;
+        $row = ['organization_unit_code' => 'BK', 'title' => 'Kemah', 'type' => 'training', 'scheduled_at' => '2026-07-01', 'end_at' => '2026-07-03', 'location' => null, 'status' => 'planned', 'notes' => null];
+
+        $this->assertNull($sheet->importRow($row + ['show_on_landing' => 'Ya']));
+        $this->assertTrue(ActivitySchedule::where('title', 'Kemah')->value('show_on_landing'));
+
+        $this->assertNull($sheet->importRow($row));
+        $this->assertTrue((bool) ActivitySchedule::where('title', 'Kemah')->value('show_on_landing'));
+
+        $this->assertNull($sheet->importRow($row + ['show_on_landing' => 'tidak']));
+        $this->assertFalse((bool) ActivitySchedule::where('title', 'Kemah')->value('show_on_landing'));
+    }
+
     public function test_activity_execution_sheet_import_finds_the_matching_schedule(): void
     {
         $unit = OrganizationUnit::create(['name' => 'Bidang Kurikulum', 'code' => 'BK', 'unit_type' => 'bidang', 'status' => 'active']);

@@ -544,7 +544,7 @@ class DashboardController extends Controller
             ->get()
             ->each(function (ActivitySchedule $program) use ($programsByDate, $monthStart, $monthEnd): void {
                 $startsAt = Carbon::parse($program->scheduled_at);
-                $day = $startsAt->copy()->startOfDay()->max($monthStart);
+                $day = $startsAt->copy()->startOfDay()->max($monthStart)->copy();
                 $lastDay = Carbon::parse($program->end_at ?? $startsAt)->startOfDay()->min($monthEnd->copy()->startOfDay());
 
                 for (; $day->lte($lastDay); $day->addDay()) {

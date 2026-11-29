@@ -179,17 +179,23 @@
                     @if ($upcomingMonthEvents->isNotEmpty())
                         <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                             @foreach ($upcomingMonthEvents as $event)
-                                @php $eventTag = $event->social_url ? 'a' : 'div'; @endphp
-                                <li>
-                                    <{{ $eventTag }} @if ($event->social_url) href="{{ $event->social_url }}" target="_blank" rel="noopener noreferrer" @endif
-                                        class="flex h-full items-start gap-3 rounded-xl border border-slate-200 p-3 transition {{ $event->social_url ? 'hover:border-brand-300 hover:bg-brand-50' : '' }}">
-                                        <span @class(['flex w-12 shrink-0 flex-col items-center rounded-lg py-1.5 text-center', 'bg-amber-400 text-slate-900' => $event->event_date->isToday(), 'bg-brand-600 text-white' => ! $event->event_date->isToday()])>
-                                            <span class="text-lg font-bold leading-none">{{ $event->event_date->day }}</span>
-                                            <span class="mt-0.5 text-[10px] font-semibold uppercase">{{ mb_substr($monthNames[$event->event_date->month], 0, 3) }}</span>
+                                @php
+                                    $eventTag = $event['url'] ? 'a' : 'div';
+                                    $isMultiDay = ! $event['start']->isSameDay($event['end']);
+                                    $isOngoing = $event['start']->lte(today()) && $event['end']->gte(today());
+                                    $rangeLabel = $isMultiDay
+                                        ? $event['start']->day.($event['start']->isSameMonth($event['end']) ? '' : ' '.mb_substr($monthNames[$event['start']->month], 0, 3)).'–'.$formatEventDate($event['end'])
+                                        : $dayInitials[$event['start']->dayOfWeekIso - 1].', '.$formatEventDate($event['start']);
+                                @endphp
+                                    <{{ $eventTag }} @if ($event['url']) href="{{ $event['url'] }}" target="_blank" rel="noopener noreferrer" @endif
+                                        class="flex h-full items-start gap-3 rounded-xl border border-slate-200 p-3 transition {{ $event['url'] ? 'hover:border-brand-300 hover:bg-brand-50' : '' }}">
+                                        <span @class(['flex w-12 shrink-0 flex-col items-center rounded-lg py-1.5 text-center', 'bg-amber-400 text-slate-900' => $isOngoing, 'bg-brand-600 text-white' => ! $isOngoing])>
+                                            <span class="text-lg font-bold leading-none">{{ $event['start']->day }}</span>
+                                            <span class="mt-0.5 text-[10px] font-semibold uppercase">{{ mb_substr($monthNames[$event['start']->month], 0, 3) }}</span>
                                         </span>
                                         <span class="min-w-0">
-                                            <span class="block text-sm font-semibold text-slate-900">{{ $event->title }}</span>
-                                            <span class="mt-0.5 block text-xs text-slate-500">{{ $event->event_date->isToday() ? 'Hari ini' : $dayInitials[$event->event_date->dayOfWeekIso - 1].', '.$formatEventDate($event->event_date) }}</span>
+                                            <span class="block text-sm font-semibold text-slate-900">{{ $event['title'] }}</span>
+                                            <span class="mt-0.5 block text-xs text-slate-500">{{ $isOngoing ? ($isMultiDay ? 'Sedang berlangsung · '.$rangeLabel : 'Hari ini') : $rangeLabel }}</span>
                                         </span>
                                     </{{ $eventTag }}>
                                 </li>
@@ -209,7 +215,7 @@
                 <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                     @foreach ($calendarMonths as $month)
                         @php
-                            $monthEvents = $calendarEvents->filter(fn ($events, $date) => str_starts_with($date, $month->format('Y-m')))->flatten();
+                            $monthEvents = $calendarYearItems->filter(fn ($item) => $item['start']->lte($month->copy()->endOfMonth()) && $item['end']->gte($month));
                             $day = $month->copy()->startOfWeek(\Illuminate\Support\Carbon::MONDAY);
                             $lastDay = $month->copy()->endOfMonth()->endOfWeek(\Illuminate\Support\Carbon::SUNDAY);
                         @endphp
@@ -225,7 +231,7 @@
                                             $dayEvents = $calendarEvents->get($day->toDateString());
                                             $inMonth = $day->month === $month->month;
                                         @endphp
-                                        <span @if ($inMonth && $dayEvents) title="{{ $dayEvents->pluck('title')->implode(' · ') }}" @endif
+                                        <span @if ($inMonth && $dayEvents) title="{{ $dayEvents->pluck('title')->unique()->implode(' · ') }}" @endif
                                             @class([
                                                 'flex h-6 items-center justify-center rounded-md',
                                                 'invisible' => ! $inMonth,
@@ -243,11 +249,11 @@
                                     <ul class="space-y-1.5">
                                         @foreach ($monthEvents as $event)
                                             <li class="flex gap-2 text-xs">
-                                                <span class="w-6 shrink-0 text-right font-bold text-brand-600">{{ $event->event_date->day }}</span>
-                                                @if ($event->social_url)
-                                                    <a href="{{ $event->social_url }}" target="_blank" rel="noopener noreferrer" class="min-w-0 text-slate-700 hover:text-brand-700 hover:underline">{{ $event->title }}</a>
+                                                <span class="w-9 shrink-0 text-right font-bold text-brand-600">{{ $event['start']->max($month)->day }}{{ $event['end']->isSameDay($event['start']) ? '' : '–'.$event['end']->min($month->copy()->endOfMonth()->startOfDay())->day }}</span>
+                                                @if ($event['url'])
+                                                    <a href="{{ $event['url'] }}" target="_blank" rel="noopener noreferrer" class="min-w-0 text-slate-700 hover:text-brand-700 hover:underline">{{ $event['title'] }}</a>
                                                 @else
-                                                    <span class="min-w-0 text-slate-700">{{ $event->title }}</span>
+                                                    <span class="min-w-0 text-slate-700">{{ $event['title'] }}</span>
                                                 @endif
                                             </li>
                                         @endforeach

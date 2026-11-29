@@ -848,6 +848,15 @@ Route::middleware(['auth', 'permission:manage-activity-schedules'])->group(funct
         ->name('activity-schedules.store');
     Route::post('/activity-schedules/import', [ActivityScheduleController::class, 'import'])
         ->name('activity-schedules.import');
+    Route::put('/activity-schedules/{activitySchedule}', [ActivityScheduleController::class, 'update'])
+        ->whereNumber('activitySchedule')
+        ->name('activity-schedules.update');
+    Route::delete('/activity-schedules/{activitySchedule}', [ActivityScheduleController::class, 'destroy'])
+        ->whereNumber('activitySchedule')
+        ->name('activity-schedules.destroy');
+    Route::patch('/activity-schedules/{activitySchedule}/landing', [ActivityScheduleController::class, 'toggleLanding'])
+        ->whereNumber('activitySchedule')
+        ->name('activity-schedules.landing.toggle');
 });
 
 Route::middleware(['auth', 'permission:view-activity-executions,manage-activity-executions'])->group(function () {

@@ -14,7 +14,7 @@ class ActivityScheduleSheet extends Sheet
 
     public function headings(): array
     {
-        return ['organization_unit_code', 'title', 'type', 'scheduled_at', 'end_at', 'location', 'status', 'notes'];
+        return ['organization_unit_code', 'title', 'type', 'scheduled_at', 'end_at', 'location', 'status', 'notes', 'show_on_landing'];
     }
 
     public function rows(): iterable
@@ -29,6 +29,7 @@ class ActivityScheduleSheet extends Sheet
                 $schedule->location,
                 $schedule->status,
                 $schedule->notes,
+                $schedule->show_on_landing ? 'ya' : 'tidak',
             ];
         }
     }
@@ -68,6 +69,9 @@ class ActivityScheduleSheet extends Sheet
                 'location' => $data['location'] ?? null,
                 'status' => trim($data['status']),
                 'notes' => $data['notes'] ?? null,
+                ...(array_key_exists('show_on_landing', $row) && filled($row['show_on_landing'])
+                    ? ['show_on_landing' => in_array(mb_strtolower(trim((string) $row['show_on_landing'])), ['ya', 'y', 'yes', '1', 'true', 'publik'], true)]
+                    : []),
             ],
         );
 

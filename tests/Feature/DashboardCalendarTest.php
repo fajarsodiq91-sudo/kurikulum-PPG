@@ -480,6 +480,24 @@ class DashboardCalendarTest extends TestCase
         $this->actingAs($outsider)->get('/dashboard')->assertOk()->assertDontSee('Kemah Generus');
     }
 
+    public function test_programs_starting_before_the_month_do_not_shift_each_other(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 10)->setTime(8, 0));
+        $unit = OrganizationUnit::create(['name' => 'Bidang Pendidikan', 'code' => 'BP', 'status' => 'active']);
+        foreach (['Program A' => '2026-11-02 12:00:00', 'Program B' => '2026-11-03 12:00:00'] as $title => $endAt) {
+            ActivitySchedule::create([
+                'organization_unit_id' => $unit->id, 'title' => $title, 'type' => 'meeting',
+                'scheduled_at' => '2026-10-28 08:00:00', 'end_at' => $endAt, 'status' => 'planned',
+            ]);
+        }
+
+        $viewer = $this->createUserWithGlobalPermission('view-activity-schedules');
+        $page = $this->actingAs($viewer)->get('/dashboard')->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($page, 'title="Jadwal Program: Program A"'));
+        $this->assertSame(3, substr_count($page, 'title="Jadwal Program: Program B"'));
+    }
+
     private function createUserWithGlobalPermission(string $permissionSlug): User
     {
         $role = Role::create(['name' => 'Admin', 'slug' => 'admin-'.$permissionSlug, 'is_active' => true]);
