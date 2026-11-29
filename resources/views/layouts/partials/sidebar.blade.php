@@ -1,14 +1,14 @@
-<div data-sidebar-header class="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-200 px-4">
-    <img src="{{ asset('images/logo-ppg-karawang-timur.png') }}" alt="Logo PPG Karawang Timur" class="h-9 w-9 shrink-0 object-contain">
+<div data-sidebar-header class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-4">
+    <img src="{{ asset('images/logo-ppg-karawang-timur.png') }}" alt="Logo PPG Karawang Timur" class="h-10 w-10 shrink-0 rounded-full bg-white/95 object-contain p-0.5 shadow-md shadow-black/20">
     <div data-sidebar-label>
-        <p class="text-xs font-bold leading-tight tracking-wide text-slate-900">PPG Bidang Pendidikan</p>
-        <p class="text-[11px] leading-tight text-slate-500">Karawang Timur</p>
+        <p class="text-sm font-bold leading-tight tracking-wide text-white">PPG Bidang Pendidikan</p>
+        <p class="text-[11px] leading-tight text-brand-300">Karawang Timur</p>
     </div>
 </div>
 
-<div class="hidden items-center justify-end border-b border-slate-200 px-3 py-1.5 lg:flex">
+<div class="hidden items-center justify-end border-b border-white/10 px-3 py-1.5 lg:flex">
     <button type="button" data-sidebar-collapse-toggle aria-pressed="false" aria-label="Ringkas sidebar"
-        class="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
+        class="inline-flex h-7 w-7 items-center justify-center rounded-md text-brand-300 transition hover:bg-white/10 hover:text-white">
         <svg data-sidebar-collapse-icon class="h-4 w-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="m11 17-5-5 5-5m7 10-5-5 5-5" />
         </svg>
@@ -17,11 +17,11 @@
 
 <div data-sidebar-label class="px-3 pt-3">
     <input type="search" data-sidebar-search placeholder="Cari menu..." aria-label="Cari menu"
-        class="w-full rounded-md border border-slate-200 px-3 py-1.5 text-xs text-slate-700 placeholder:text-slate-400 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400">
+        class="w-full rounded-lg border border-white/10 bg-white/10 px-3 py-2 text-xs text-white placeholder:text-brand-300/70 focus:border-brand-400 focus:bg-white/15 focus:outline-none focus:ring-1 focus:ring-brand-400">
 </div>
 
 <nav class="flex-1 space-y-0.5 overflow-y-auto px-3 py-3" aria-label="Navigasi utama">
-    <p data-sidebar-empty class="hidden px-2 py-1.5 text-[12px] text-slate-400">Menu tidak ditemukan.</p>
+    <p data-sidebar-empty class="hidden px-2 py-1.5 text-[12px] text-brand-300">Menu tidak ditemukan.</p>
 
     @php
         $navigationGroups = [
@@ -130,7 +130,7 @@
 
         @if ($groupSections->isNotEmpty())
             <div data-sidebar-group class="pt-2 first:pt-0">
-                <p class="px-2 pb-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{{ $group['label'] }}</p>
+                <p data-sidebar-group-label class="px-2 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-400">{{ $group['label'] }}</p>
 
                 @foreach ($groupSections as $section)
                     @php
@@ -141,22 +141,22 @@
                     @endphp
 
                     @if (isset($section['route']))
-                        <a data-sidebar-section href="{{ route($section['route']) }}" title="{{ $section['label'] }}" class="flex items-center gap-2 rounded-md border-l-2 px-2 py-1 text-[13px] font-semibold transition {{ $isActive ? 'border-amber-500 bg-amber-50 text-amber-700' : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                        <a data-sidebar-section href="{{ route($section['route']) }}" title="{{ $section['label'] }}" class="flex items-center gap-2.5 rounded-lg border-l-2 px-2.5 py-1.5 text-[13px] font-semibold transition {{ $isActive ? 'border-amber-400 bg-white/15 text-white shadow-sm' : 'border-transparent text-brand-100/85 hover:bg-white/10 hover:text-white' }}">
                             <x-sidebar-icon :name="$section['icon'] ?? 'dot'" class="h-4 w-4 shrink-0" />
                             <span data-sidebar-label>{{ $section['label'] }}</span>
                         </a>
                     @else
                         <details data-sidebar-section data-sidebar-accordion data-initial-open="{{ $isActive ? '1' : '0' }}" class="group" @if ($isActive) open @endif>
-                            <summary title="{{ $section['label'] }}" class="flex cursor-pointer list-none items-center justify-between rounded-md border-l-2 px-2 py-1 text-[13px] font-semibold transition [&::-webkit-details-marker]:hidden {{ $isActive ? 'border-amber-500 text-slate-900 hover:bg-slate-100' : 'border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                                <span class="flex items-center gap-2">
+                            <summary title="{{ $section['label'] }}" class="flex cursor-pointer list-none items-center justify-between rounded-lg border-l-2 px-2.5 py-1.5 text-[13px] font-semibold transition [&::-webkit-details-marker]:hidden {{ $isActive ? 'border-amber-400 bg-white/5 text-white hover:bg-white/10' : 'border-transparent text-brand-100/85 hover:bg-white/10 hover:text-white' }}">
+                                <span class="flex items-center gap-2.5">
                                     <x-sidebar-icon :name="$section['icon'] ?? 'dot'" class="h-4 w-4 shrink-0" />
                                     <span data-sidebar-label>{{ $section['label'] }}</span>
                                 </span>
-                                <span data-sidebar-label class="text-[9px] text-slate-400 transition-transform duration-200 group-open:rotate-180">▾</span>
+                                <span data-sidebar-label class="text-[9px] text-brand-300 transition-transform duration-200 group-open:rotate-180">▾</span>
                             </summary>
-                            <div data-sidebar-label class="ml-[13px] space-y-0 border-l border-slate-200 py-0.5 pl-4">
+                            <div data-sidebar-label class="ml-[15px] space-y-0.5 border-l border-white/15 py-1 pl-4">
                                 @foreach ($visibleItems as $item)
-                                    <a href="{{ route($item['route']) }}" class="block rounded-md px-2 py-0.5 text-[12px] transition {{ request()->routeIs($item['route']) ? 'bg-amber-50 font-medium text-amber-700 hover:bg-amber-100' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900' }}">
+                                    <a href="{{ route($item['route']) }}" class="block rounded-md px-2 py-1 text-[12px] transition {{ request()->routeIs($item['route']) ? 'bg-amber-400/15 font-semibold text-amber-300' : 'text-brand-200/80 hover:bg-white/10 hover:text-white' }}">
                                         {{ $item['label'] }}
                                     </a>
                                 @endforeach
@@ -169,9 +169,21 @@
     @endforeach
 </nav>
 
-<div data-sidebar-label class="shrink-0 border-t border-slate-200 px-3 py-2">
-    <a href="https://alfajarlogic.com/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-xs text-slate-500 transition hover:text-slate-700">
-        <img src="{{ asset('images/alfajarlogic-logo.png') }}" alt="Alfajarlogic" class="h-7 w-auto">
+<div class="shrink-0 border-t border-white/10 p-3">
+    <a href="{{ auth()->check() ? route('profile.edit') : route('login') }}" title="{{ auth()->user()->name ?? 'Tamu' }}" data-sidebar-section class="flex items-center gap-3 rounded-xl bg-white/5 p-2 transition hover:bg-white/10">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-600 text-sm font-bold text-white ring-2 ring-white/20">
+            @if (auth()->user()?->photo)
+                <img src="{{ route('users.photo', auth()->user()) }}" alt="{{ auth()->user()->name }}" class="h-full w-full object-cover">
+            @else
+                {{ str(auth()->user()->name ?? 'Tamu')->substr(0, 1)->upper() }}
+            @endif
+        </span>
+        <span data-sidebar-label class="min-w-0">
+            <span class="block truncate text-sm font-semibold text-white">{{ auth()->user()->name ?? 'Tamu' }}</span>
+            <span class="block truncate text-[11px] text-brand-300">{{ \App\Support\Access::currentRoleLabel() }}</span>
+        </span>
+    </a>
+    <a data-sidebar-label href="https://alfajarlogic.com/" target="_blank" rel="noopener noreferrer" class="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-brand-400 transition hover:text-brand-200">
         <span>developed by alfajarlogic.com</span>
     </a>
 </div>

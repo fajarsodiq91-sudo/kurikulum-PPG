@@ -12,7 +12,7 @@
     <div class="min-h-screen lg:flex">
         <div id="sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-brand-950/40 lg:hidden" data-sidebar-close></div>
 
-        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-600 shadow-sm transition-all duration-200 lg:translate-x-0">
+        <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-gradient-to-b from-brand-950 via-brand-950 to-brand-900 text-brand-100 shadow-xl transition-all duration-200 lg:translate-x-0">
             @include('layouts.partials.sidebar')
         </aside>
 

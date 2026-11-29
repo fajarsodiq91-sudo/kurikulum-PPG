@@ -48,6 +48,15 @@
         justify-content: center;
     }
 
+    #app-sidebar.is-collapsed [data-sidebar-group-label] {
+        height: 1px;
+        margin: 0.5rem 0.75rem;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+        background-color: rgb(255 255 255 / 0.15);
+    }
+
     #app-sidebar.is-collapsed [data-sidebar-collapse-icon] {
         transform: rotate(180deg);
     }
