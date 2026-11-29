@@ -27,16 +27,19 @@
     $selectedLabels = $normalizedOptions->filter(fn ($option) => in_array($option['value'], $selected, true))->pluck('label');
 @endphp
 
-<div class="relative min-w-[12rem]" data-multiselect data-multiselect-placeholder="{{ $placeholder }}">
-    <label class="mb-2 block text-sm font-medium text-slate-700">{{ $label }}</label>
+<div class="relative min-w-[12rem] flex-1 sm:flex-none" data-multiselect data-multiselect-placeholder="{{ $placeholder }}" data-filter-field data-filter-label="{{ $label }}">
     <button
         type="button"
-        class="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-left text-sm text-slate-700 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100"
+        aria-label="{{ $label }}"
+        class="flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3 text-left text-sm text-slate-800 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100"
         data-multiselect-toggle
         aria-haspopup="true"
         aria-expanded="false"
     >
-        <span class="truncate" data-multiselect-label>{{ $selectedLabels->isNotEmpty() ? $selectedLabels->implode(', ') : $placeholder }}</span>
+        <span class="flex min-w-0 flex-col">
+            <span class="text-[10px] font-semibold uppercase leading-tight tracking-wide text-slate-400">{{ $label }}</span>
+            <span class="truncate leading-tight" data-multiselect-label>{{ $selectedLabels->isNotEmpty() ? $selectedLabels->implode(', ') : $placeholder }}</span>
+        </span>
         <svg class="h-4 w-4 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
     </button>
 

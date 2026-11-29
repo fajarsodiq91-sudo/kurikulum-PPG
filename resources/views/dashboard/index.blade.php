@@ -211,7 +211,7 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('dashboard') }}#resume-generus" class="mb-4 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <form method="GET" action="{{ route('dashboard') }}#resume-generus" class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <x-filter-select name="gender" label="Jenis Kelamin" :options="['laki-laki' => 'Laki-laki', 'perempuan' => 'Perempuan']" />
                 <x-filter-multiselect name="level_id" label="Jenjang" :options="$resumeLevels" />
 

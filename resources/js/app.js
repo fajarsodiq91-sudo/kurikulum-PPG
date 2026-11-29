@@ -128,8 +128,13 @@ document.querySelectorAll('[data-multiselect]').forEach((container) => {
 	const checkboxes = container.querySelectorAll('[data-multiselect-option]');
 
 	const closeMultiselect = () => {
+		if (panel?.classList.contains('hidden')) {
+			return;
+		}
+
 		panel?.classList.add('hidden');
 		multiselectToggle?.setAttribute('aria-expanded', 'false');
+		container.dispatchEvent(new CustomEvent('multiselect:close'));
 	};
 
 	const openMultiselect = () => {
@@ -178,5 +183,112 @@ document.querySelectorAll('[data-spreadsheet-import]').forEach((form) => {
 		} else {
 			fileInput.value = '';
 		}
+	});
+});
+
+document.querySelectorAll('[data-filter-bar]').forEach((form) => {
+	const searchInput = form.querySelector('[data-filter-search]');
+	const fieldsPanel = form.querySelector('[data-filter-fields]');
+	const toggleButton = form.querySelector('[data-filter-toggle]');
+	const countBadge = form.querySelector('[data-filter-count]');
+	const chipList = form.querySelector('[data-filter-chips]');
+	const resetLink = form.querySelector('[data-filter-reset]');
+	const focusKey = `filter-focus:${form.action}`;
+	let searchTimer = null;
+
+	const submit = (keepSearchFocus = false) => {
+		try {
+			keepSearchFocus ? sessionStorage.setItem(focusKey, '1') : sessionStorage.removeItem(focusKey);
+		} catch {}
+		form.requestSubmit();
+	};
+
+	form.querySelector('[data-filter-submit]')?.classList.add('hidden');
+
+	try {
+		if (sessionStorage.getItem(focusKey) && searchInput) {
+			sessionStorage.removeItem(focusKey);
+			searchInput.focus();
+			searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+		}
+	} catch {}
+
+	searchInput?.addEventListener('input', () => {
+		clearTimeout(searchTimer);
+		searchTimer = setTimeout(() => submit(true), 600);
+	});
+
+	form.querySelectorAll('[data-filter-field] select').forEach((select) => {
+		select.addEventListener('change', () => submit());
+	});
+
+	form.querySelectorAll('[data-filter-field][data-multiselect]').forEach((multiselect) => {
+		let changed = false;
+		multiselect.querySelectorAll('[data-multiselect-option]').forEach((checkbox) => {
+			checkbox.addEventListener('change', () => { changed = true; });
+		});
+		multiselect.addEventListener('multiselect:close', () => {
+			if (changed) {
+				submit();
+			}
+		});
+	});
+
+	const chips = [];
+	const addChip = (text, clear) => chips.push({ text, clear });
+
+	if (searchInput?.value.trim()) {
+		addChip(`Cari: "${searchInput.value.trim()}"`, () => { searchInput.value = ''; });
+	}
+
+	let activeFilterCount = 0;
+	form.querySelectorAll('[data-filter-field]').forEach((field) => {
+		const label = field.dataset.filterLabel;
+		const select = field.querySelector('select');
+
+		if (select && select.value !== '') {
+			activeFilterCount++;
+			addChip(`${label}: ${select.selectedOptions[0]?.textContent.trim()}`, () => { select.value = ''; });
+		}
+
+		const checked = [...field.querySelectorAll('[data-multiselect-option]:checked')];
+		if (checked.length) {
+			activeFilterCount++;
+		}
+		checked.forEach((checkbox) => {
+			const optionLabel = checkbox.closest('[data-multiselect-item]')?.dataset.multiselectItemLabel ?? checkbox.value;
+			addChip(`${label}: ${optionLabel}`, () => { checkbox.checked = false; });
+		});
+	});
+
+	chips.forEach(({ text, clear }) => {
+		const chip = document.createElement('button');
+		chip.type = 'button';
+		chip.className = 'inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-100';
+		chip.setAttribute('aria-label', `Hapus filter ${text}`);
+		chip.append(document.createTextNode(text));
+		const cross = document.createElement('span');
+		cross.setAttribute('aria-hidden', 'true');
+		cross.className = 'text-brand-400';
+		cross.textContent = '×';
+		chip.append(cross);
+		chip.addEventListener('click', () => { clear(); submit(); });
+		chipList?.append(chip);
+	});
+
+	chipList?.classList.toggle('hidden', chips.length === 0);
+	chipList?.classList.toggle('flex', chips.length > 0);
+	resetLink?.classList.toggle('hidden', chips.length === 0);
+
+	if (countBadge && activeFilterCount > 0) {
+		countBadge.textContent = String(activeFilterCount);
+		countBadge.classList.remove('hidden');
+	}
+
+	toggleButton?.addEventListener('click', () => {
+		const isOpen = !fieldsPanel.classList.contains('hidden');
+		fieldsPanel.classList.toggle('hidden', isOpen);
+		fieldsPanel.classList.toggle('flex', !isOpen);
+		toggleButton.setAttribute('aria-expanded', String(!isOpen));
 	});
 });
