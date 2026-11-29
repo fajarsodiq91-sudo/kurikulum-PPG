@@ -11,11 +11,7 @@
         <p class="mt-2 text-sm text-slate-500">Kelola keterkaitan keluarga generus.</p>
     </div>
 
-    @if (\App\Support\Access::can('manage-guardians'))
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('guardians.export'), 'importUrl' => route('guardians.import')])
-    @endif
-
-    <x-filter-bar :action="route('guardians.index')" search-placeholder="Cari nama wali...">
+    <x-filter-bar :action="route('guardians.index')" :export-url="\App\Support\Access::can('manage-guardians') ? route('guardians.export') : null" :import-url="\App\Support\Access::can('manage-guardians') ? route('guardians.import') : null" search-placeholder="Cari nama wali...">
         <x-filter-select name="relationship" label="Hubungan" :options="['ayah' => 'Ayah', 'ibu' => 'Ibu', 'wali' => 'Wali']" />
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
     </x-filter-bar>

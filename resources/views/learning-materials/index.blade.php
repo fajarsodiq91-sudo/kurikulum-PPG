@@ -15,18 +15,21 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Materi Pembelajaran</h2>
             <p class="mt-2 text-sm text-slate-500">Materi detail di dalam setiap bab, kategori, kelas, dan semester.</p>
         </div>
-        @if (\App\Support\Access::can('manage-learning-materials'))
-            <div class="flex flex-wrap items-center gap-3">
-                <x-spreadsheet-actions :export-url="route('learning-materials.export')" :import-url="route('learning-materials.import')"
-                    info="Export materi ke XLSX. Untuk import, gunakan file XLSX hasil export agar kolom kelas, semester, kategori, dan bab dapat dipetakan dengan benar. Kategori dan bab yang belum ada akan otomatis dibuat." />
-                <button type="button" id="open-create-learning-material" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                    + Tambah Materi
-                </button>
-            </div>
-        @endif
     </div>
 
-    <x-filter-bar :action="route('learning-materials.index')" search-placeholder="Cari judul atau kode materi...">
+    <x-filter-bar :action="route('learning-materials.index')"
+        :export-url="\App\Support\Access::can('manage-learning-materials') ? route('learning-materials.export') : null"
+        :import-url="\App\Support\Access::can('manage-learning-materials') ? route('learning-materials.import') : null"
+        spreadsheet-info="Export materi ke XLSX. Untuk import, gunakan file XLSX hasil export agar kolom kelas, semester, kategori, dan bab dapat dipetakan dengan benar. Kategori dan bab yang belum ada akan otomatis dibuat." search-placeholder="Cari judul atau kode materi...">
+        <x-slot:actions>
+            @if (\App\Support\Access::can('manage-learning-materials'))
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" id="open-create-learning-material" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                        + Tambah Materi
+                    </button>
+                </div>
+            @endif
+        </x-slot:actions>
         <x-filter-select name="material_chapter_id" label="Bab" :options="$chapters" option-label="name" />
         <x-filter-select name="academic_year_id" label="Tahun" :options="$academicYears" />
         <x-filter-select name="jenis" label="Jenis" :options="$categories" />

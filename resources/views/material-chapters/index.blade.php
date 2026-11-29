@@ -15,16 +15,17 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Bab Materi</h2>
             <p class="mt-2 text-sm text-slate-500">Bab-bab di dalam setiap kategori materi.</p>
         </div>
-        @if (\App\Support\Access::can('manage-learning-materials'))
-            <button type="button" id="open-create-material-chapter" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                + Tambah Bab
-            </button>
-        @endif
     </div>
 
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('material-chapters.export'), 'importUrl' => \App\Support\Access::can('manage-learning-materials') ? route('material-chapters.import') : null])
 
-    <x-filter-bar :action="route('material-chapters.index')" search-placeholder="Cari nama atau kode bab...">
+    <x-filter-bar :action="route('material-chapters.index')" :export-url="route('material-chapters.export')" :import-url="\App\Support\Access::can('manage-learning-materials') ? route('material-chapters.import') : null" search-placeholder="Cari nama atau kode bab...">
+        <x-slot:actions>
+            @if (\App\Support\Access::can('manage-learning-materials'))
+                <button type="button" id="open-create-material-chapter" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                    + Tambah Bab
+                </button>
+            @endif
+        </x-slot:actions>
         <x-filter-select name="material_category_id" label="Kategori" :options="$categories" />
     </x-filter-bar>
 

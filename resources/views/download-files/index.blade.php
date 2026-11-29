@@ -15,14 +15,17 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Download File</h2>
             <p class="mt-2 text-sm text-slate-500">Kumpulan link file yang dapat diunduh oleh pengguna.</p>
         </div>
-        @if (\App\Support\Access::can('manage-download-files'))
-            <button type="button" id="open-create-download-file" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                + Tambah File
-            </button>
-        @endif
     </div>
 
-    <x-filter-bar :action="route('download-files.index')" search-placeholder="Cari judul file..." />
+    <x-filter-bar :action="route('download-files.index')" search-placeholder="Cari judul file...">
+        <x-slot:actions>
+            @if (\App\Support\Access::can('manage-download-files'))
+                <button type="button" id="open-create-download-file" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                    + Tambah File
+                </button>
+            @endif
+        </x-slot:actions>
+    </x-filter-bar>
 
     @if (\App\Support\Access::can('manage-download-files'))
         <div id="create-download-file-backdrop" class="fixed inset-0 z-40 bg-slate-900/50 {{ $formShouldOpen ? '' : 'hidden' }}" data-create-download-file-close></div>

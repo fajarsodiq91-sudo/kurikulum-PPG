@@ -11,11 +11,7 @@
         <p class="mt-2 text-sm text-slate-500">Kelola tenaga pendidik dan status keaktifan mereka.</p>
     </div>
 
-    @if (\App\Support\Access::can('manage-teachers'))
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('teachers.export'), 'importUrl' => route('teachers.import')])
-    @endif
-
-    <x-filter-bar :action="route('teachers.index')" search-placeholder="Cari nama atau no. induk...">
+    <x-filter-bar :action="route('teachers.index')" :export-url="\App\Support\Access::can('manage-teachers') ? route('teachers.export') : null" :import-url="\App\Support\Access::can('manage-teachers') ? route('teachers.import') : null" search-placeholder="Cari nama atau no. induk...">
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
     </x-filter-bar>
 

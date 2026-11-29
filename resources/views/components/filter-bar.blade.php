@@ -2,15 +2,24 @@
     GET search/filter form. Expects: $action (route url).
     Optional: $searchName (default 'q'), $searchLabel, $searchPlaceholder.
     Slot: additional <x-filter-select> fields rendered next to the search box.
+    Named slot `actions`: page buttons (e.g. "+ Tambah") shown at the right end of the row.
 --}}
 @props([
     'action',
     'searchName' => 'q',
     'searchLabel' => 'Cari',
     'searchPlaceholder' => 'Cari...',
+    'exportUrl' => null,
+    'importUrl' => null,
+    'spreadsheetInfo' => null,
 ])
 
-<form method="GET" action="{{ $action }}" data-filter-bar class="mb-6 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+@php
+    $importFormId = $importUrl ? 'spreadsheet-import-'.substr(md5($importUrl), 0, 8) : null;
+@endphp
+
+<div class="mb-6">
+<form method="GET" action="{{ $action }}" data-filter-bar class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
     <div class="flex flex-wrap items-center gap-2">
         <div class="relative min-w-[14rem] flex-1">
             <label class="sr-only" for="{{ $searchName }}">{{ $searchLabel }}</label>
@@ -18,6 +27,19 @@
             <input id="{{ $searchName }}" name="{{ $searchName }}" type="search" value="{{ request($searchName) }}" placeholder="{{ $searchPlaceholder }}" autocomplete="off" data-filter-search
                 class="h-11 w-full rounded-lg border border-slate-300 pl-9 pr-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100">
         </div>
+
+        @php
+            $hasSpreadsheet = $exportUrl || $importUrl;
+            $hasActions = isset($actions) && $actions->isNotEmpty();
+        @endphp
+        @if ($hasSpreadsheet || $hasActions)
+            <div class="flex items-center gap-2 sm:order-last sm:ml-auto">
+                @if ($hasSpreadsheet)
+                    <x-spreadsheet-actions class="sm:border-l sm:border-slate-200 sm:pl-3" :export-url="$exportUrl" :import-url="$importUrl" :import-form="$importFormId" :info="$spreadsheetInfo" />
+                @endif
+                {{ $actions ?? '' }}
+            </div>
+        @endif
 
         @if ($slot->isNotEmpty())
             <button type="button" data-filter-toggle aria-expanded="false" class="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:hidden">
@@ -37,3 +59,11 @@
 
     <div data-filter-chips class="mt-3 hidden flex-wrap items-center gap-2"></div>
 </form>
+
+@if ($importUrl)
+    <form id="{{ $importFormId }}" method="POST" action="{{ $importUrl }}" enctype="multipart/form-data" data-spreadsheet-import class="hidden">
+        @csrf
+        <input name="file" type="file" accept=".xlsx" required data-spreadsheet-import-file>
+    </form>
+@endif
+</div>

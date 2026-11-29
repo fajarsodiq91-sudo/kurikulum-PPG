@@ -173,7 +173,11 @@ document.querySelectorAll('[data-multiselect]').forEach((container) => {
 document.querySelectorAll('[data-spreadsheet-import]').forEach((form) => {
 	const fileInput = form.querySelector('[data-spreadsheet-import-file]');
 
-	form.querySelector('[data-spreadsheet-import-trigger]')?.addEventListener('click', () => fileInput.click());
+	const triggers = [
+		...form.querySelectorAll('[data-spreadsheet-import-trigger]'),
+		...(form.id ? document.querySelectorAll(`[data-spreadsheet-import-trigger-for="${form.id}"]`) : []),
+	];
+	triggers.forEach((trigger) => trigger.addEventListener('click', () => fileInput.click()));
 
 	fileInput.addEventListener('change', () => {
 		const [file] = fileInput.files;

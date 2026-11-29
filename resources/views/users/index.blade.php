@@ -15,14 +15,15 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Pengguna</h2>
             <p class="mt-2 text-sm text-slate-500">Kelola akun, status aktif, dan peran pengguna pada sistem.</p>
         </div>
-        <button type="button" id="open-create-user" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
-            + Tambah Pengguna
-        </button>
     </div>
 
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('users.export'), 'importUrl' => route('users.import')])
 
-    <x-filter-bar :action="route('users.index')" search-placeholder="Cari nama atau email...">
+    <x-filter-bar :action="route('users.index')" :export-url="route('users.export')" :import-url="route('users.import')" search-placeholder="Cari nama atau email...">
+        <x-slot:actions>
+            <button type="button" id="open-create-user" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+                + Tambah Pengguna
+            </button>
+        </x-slot:actions>
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'pending' => 'Menunggu Persetujuan', 'inactive' => 'Nonaktif']" />
         <x-filter-select name="role" label="Peran" :options="$roles" option-value="slug" option-label="name" />
     </x-filter-bar>

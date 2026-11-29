@@ -1104,12 +1104,14 @@ class GenerusTest extends TestCase
             ->get(route('generus.index'))
             ->assertOk()
             ->assertSee('href="'.route('generus.export').'"', false)
-            ->assertDontSee($importForm, false);
+            ->assertDontSee($importForm, false)
+            ->assertDontSee('href="'.route('generus.create').'"', false);
 
         $this->actingAs($this->createScopedUser('region', $region->id, 'manage-generus'))
             ->get(route('generus.index'))
             ->assertOk()
-            ->assertSee($importForm, false);
+            ->assertSee($importForm, false)
+            ->assertSee('href="'.route('generus.create').'"', false);
     }
 
     private function fakePhoto(): UploadedFile

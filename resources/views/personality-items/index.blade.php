@@ -15,14 +15,16 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Item Kepribadian</h2>
             <p class="mt-2 text-sm text-slate-500">Daftar indikator kepribadian yang akan dinilai pada rapor generus.</p>
         </div>
-        @if (\App\Support\Access::can('manage-personality-items'))
-            <button type="button" id="open-create-personality-item" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
-                + Tambah Item
-            </button>
-        @endif
     </div>
 
     <x-filter-bar :action="route('personality-items.index')" search-placeholder="Cari nama atau kode item...">
+        <x-slot:actions>
+            @if (\App\Support\Access::can('manage-personality-items'))
+                <button type="button" id="open-create-personality-item" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">
+                    + Tambah Item
+                </button>
+            @endif
+        </x-slot:actions>
     </x-filter-bar>
 
     @if (\App\Support\Access::can('manage-personality-items'))

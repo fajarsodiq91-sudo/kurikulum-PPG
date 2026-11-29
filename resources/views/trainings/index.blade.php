@@ -11,9 +11,8 @@
         <p class="mt-2 text-sm text-slate-500">Kelola jadwal pelatihan dan workshop untuk guru.</p>
     </div>
 
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('trainings.export'), 'importUrl' => \App\Support\Access::can('manage-training') ? route('trainings.import') : null])
 
-        <x-filter-bar :action="route('trainings.index')" search-placeholder="Cari judul pelatihan...">
+        <x-filter-bar :action="route('trainings.index')" :export-url="route('trainings.export')" :import-url="\App\Support\Access::can('manage-training') ? route('trainings.import') : null" search-placeholder="Cari judul pelatihan...">
             <x-filter-select name="type" label="Tipe" :options="['workshop' => 'Workshop', 'seminar' => 'Seminar', 'training' => 'Pelatihan']" />
             <x-filter-select name="status" label="Status" :options="['scheduled' => 'Terjadwal', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan']" />
             <x-filter-select name="academic_year_id" label="Tahun" :options="$academicYears" />

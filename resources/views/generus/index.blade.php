@@ -11,20 +11,17 @@
             <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Data Generus</h2>
             <p class="mt-2 text-sm text-slate-500">Kelola identitas dan riwayat penempatan generus.</p>
         </div>
-        @auth
-            <div class="flex flex-wrap items-center gap-3">
-                <x-spreadsheet-actions
-                    :export-url="\App\Support\Access::can('view-generus', 'manage-generus') ? route('generus.export') : null"
-                    :import-url="\App\Support\Access::can('manage-generus') ? route('generus.import') : null"
-                    info="Export database generus ke XLSX. Untuk import, gunakan file XLSX hasil export aplikasi ini agar kode master wilayah dapat dipetakan dengan benar." />
-                @if (\App\Support\Access::can('manage-generus'))
-                    <a href="{{ route('generus.create') }}" class="inline-flex items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">Tambah Generus</a>
-                @endif
-            </div>
-        @endauth
     </div>
 
-    <x-filter-bar :action="route('generus.index')" search-placeholder="Cari nama atau nomor induk...">
+    <x-filter-bar :action="route('generus.index')"
+        :export-url="auth()->check() && \App\Support\Access::can('view-generus', 'manage-generus') ? route('generus.export') : null"
+        :import-url="auth()->check() && \App\Support\Access::can('manage-generus') ? route('generus.import') : null"
+        spreadsheet-info="Export database generus ke XLSX. Untuk import, gunakan file XLSX hasil export aplikasi ini agar kode master wilayah dapat dipetakan dengan benar." search-placeholder="Cari nama atau nomor induk...">
+        <x-slot:actions>
+            @if (auth()->check() && \App\Support\Access::can('manage-generus'))
+                <a href="{{ route('generus.create') }}" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-brand-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800">+ Tambah Generus</a>
+            @endif
+        </x-slot:actions>
         <x-filter-select name="status" label="Status" :options="['active' => 'Aktif', 'pindah_sambung' => 'Pindah Sambung', 'married' => 'Sudah Menikah']" />
         @if ($canFilterMine)
             <x-filter-select name="mine" label="Tampilkan" placeholder="Semua Generus Kelompok" :options="['1' => 'Murid Saya']" />

@@ -181,6 +181,18 @@ class SheetImportExportTest extends TestCase
         }
     }
 
+    public function test_viewers_without_manage_permission_do_not_get_the_export_import_buttons(): void
+    {
+        $viewer = $this->createUser('global', null, 'view-teachers', 'view-guardians');
+
+        foreach (['/teachers', '/guardians'] as $url) {
+            $this->actingAs($viewer)->get($url)
+                ->assertOk()
+                ->assertDontSee('href="'.url($url.'/export').'"', false)
+                ->assertDontSee('action="'.url($url.'/import').'"', false);
+        }
+    }
+
     private function createUser(string $scopeType, ?int $scopeId, string ...$permissionSlugs): User
     {
         $role = Role::create(['name' => 'Peran '.fake()->unique()->word(), 'slug' => fake()->unique()->slug(), 'is_active' => true]);
