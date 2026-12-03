@@ -33,6 +33,11 @@ class ReadingRecordController extends Controller
      */
     private const MATERIAL_CODES = ['bacaan', 'BACA'];
 
+    /**
+     * Murid yang catatan terakhirnya lebih lama dari ini (hari) ditandai tertinggal.
+     */
+    private const STALE_AFTER_DAYS = 7;
+
     public function index(Request $request): View
     {
         $user = $request->user();
@@ -75,6 +80,9 @@ class ReadingRecordController extends Controller
         return view('reading-records.index', [
             'overview' => $overview['students'] ?? null,
             'overviewFilters' => $overview['filters'] ?? [],
+            'overviewStats' => $overview['stats'] ?? [],
+            'staleAfterDays' => self::STALE_AFTER_DAYS,
+            'recordCount' => $records?->total() ?? 0,
             'isTeacher' => $user->teacher_id !== null,
             'villages' => $villages,
             'villageId' => $villageId,
@@ -233,7 +241,7 @@ class ReadingRecordController extends Controller
      *
      * @param  list<int>  $groupIds
      * @param  list<int>  $visibleGroupIds
-     * @return array{students: LengthAwarePaginator<int, Generus>, filters: array<string, array<int|string, string>>}
+     * @return array{students: LengthAwarePaginator<int, Generus>, filters: array<string, array<int|string, string>>, stats: array<string, int>}
      */
     private function latestRecordsOverview(Request $request, User $user, array $groupIds, array $visibleGroupIds): array
     {
@@ -255,6 +263,23 @@ class ReadingRecordController extends Controller
             'guru' => (clone $recordsInScope)->distinct()->orderBy('teacher_name')->pluck('teacher_name', 'teacher_name')->all(),
         ];
 
+        $today = now()->toDateString();
+        $staleBefore = now()->subDays(self::STALE_AFTER_DAYS)->toDateString();
+        $latestPerStudent = $this->rosterQuery($user, $groupIds)
+            ->select('generus.id')
+            ->selectSub($latestRecord('recorded_on'), 'latest_recorded_on')
+            ->selectSub($latestRecord('result'), 'latest_result')
+            ->toBase()
+            ->get();
+
+        $stats = [
+            'total' => $latestPerStudent->count(),
+            'today' => $latestPerStudent->filter(fn (object $row): bool => $row->latest_recorded_on !== null && substr($row->latest_recorded_on, 0, 10) === $today)->count(),
+            'ulang' => $latestPerStudent->where('latest_result', 'ulang')->count(),
+            'stale' => $latestPerStudent->filter(fn (object $row): bool => $row->latest_recorded_on !== null && substr($row->latest_recorded_on, 0, 10) < $staleBefore)->count(),
+            'never' => $latestPerStudent->whereNull('latest_recorded_on')->count(),
+        ];
+
         $students = $this->rosterQuery($user, $groupIds)
             ->select('generus.*')
             ->selectSub($latestRecord('id'), 'latest_reading_record_id')
@@ -263,6 +288,9 @@ class ReadingRecordController extends Controller
             ->when($request->filled('jilid'), fn (Builder $query) => $query->where($latestRecord('material'), $request->string('jilid')->value()))
             ->when($request->filled('hasil'), fn (Builder $query) => $query->where($latestRecord('result'), $request->string('hasil')->value()))
             ->when($request->filled('guru'), fn (Builder $query) => $query->where($latestRecord('teacher_name'), $request->string('guru')->value()))
+            ->when($request->string('status')->value() === 'hari-ini', fn (Builder $query) => $query->where($latestRecord('recorded_on'), '>=', $today))
+            ->when($request->string('status')->value() === 'lama', fn (Builder $query) => $query->where($latestRecord('recorded_on'), '<', $staleBefore))
+            ->when($request->string('status')->value() === 'belum', fn (Builder $query) => $query->whereNotIn('generus.id', ReadingRecord::select('generus_id')))
             ->with([
                 'learningClass',
                 'assignments' => fn ($query) => $query->whereNull('ended_at')->whereIn('group_id', $visibleGroupIds)->with('group'),
@@ -274,7 +302,7 @@ class ReadingRecordController extends Controller
         $records = ReadingRecord::whereIn('id', $students->pluck('latest_reading_record_id')->filter())->get()->keyBy('id');
         $students->each(fn (Generus $student) => $student->setRelation('latestReadingRecord', $records->get($student->latest_reading_record_id)));
 
-        return ['students' => $students, 'filters' => $filters];
+        return ['students' => $students, 'filters' => $filters, 'stats' => $stats];
     }
 
     /**

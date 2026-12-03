@@ -110,7 +110,7 @@ class ReadingRecordTest extends TestCase
         $this->assertSame([$this->generus->id, $siblingStudent->id], $overview->pluck('id')->all());
         $this->assertSame('Tilawati 4', $overview->first()->latestReadingRecord->material);
         $this->assertNull($overview->last()->latestReadingRecord);
-        $response->assertSee('Belum ada catatan');
+        $response->assertSee('Belum ada');
     }
 
     public function test_landing_page_is_sorted_by_name_and_filters_on_the_latest_record(): void
@@ -128,6 +128,23 @@ class ReadingRecordTest extends TestCase
         $this->assertSame([$zaid->id], $ids(['jilid' => 'Tilawati 3']));
         $this->assertSame([$alpha->id], $ids(['hasil' => 'ulang', 'guru' => 'Guru Bacaan']));
         $this->assertSame([$zaid->id], $ids(['q' => 'zai']));
+    }
+
+    public function test_summary_cards_count_and_filter_by_recency_and_result(): void
+    {
+        $stale = $this->makeGenerus('BACA-6', $this->group, 'Lama');
+        ReadingRecord::create([...$this->payload(['result' => 'ulang']), 'generus_id' => $this->generus->id]);
+        ReadingRecord::create([...$this->payload(['recorded_on' => now()->subDays(10)->toDateString()]), 'generus_id' => $stale->id]);
+        $neverRecorded = $this->makeGenerus('BACA-7', $this->group, 'Baru');
+        $this->actingAs($this->makeUser(['manage-ujian'], 'group', $this->group->id));
+
+        $response = $this->get(route('reading-records.index'));
+        $this->assertSame(['total' => 3, 'today' => 1, 'ulang' => 1, 'stale' => 1, 'never' => 1], $response->viewData('overviewStats'));
+
+        $ids = fn (string $status): array => $this->get(route('reading-records.index', ['status' => $status]))->viewData('overview')->pluck('id')->all();
+        $this->assertSame([$this->generus->id], $ids('hari-ini'));
+        $this->assertSame([$stale->id], $ids('lama'));
+        $this->assertSame([$neverRecorded->id], $ids('belum'));
     }
 
     public function test_village_user_only_picks_a_group_in_their_village(): void
@@ -171,7 +188,7 @@ class ReadingRecordTest extends TestCase
         $this->actingAs($user)
             ->get(route('reading-records.index', ['group_id' => $this->group->id, 'generus_id' => $this->generus->id]))
             ->assertSee('Tilawati 3')
-            ->assertDontSee('Tambah Catatan');
+            ->assertDontSee('Tambah catatan');
         $this->post(route('reading-records.store', $this->generus), $this->payload())->assertForbidden();
     }
 
