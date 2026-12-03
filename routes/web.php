@@ -42,6 +42,7 @@ use App\Http\Controllers\ParentCommunicationController;
 use App\Http\Controllers\PersonalityItemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgressTrackController;
+use App\Http\Controllers\ReadingRecordController;
 use App\Http\Controllers\RegistrationApprovalController;
 use App\Http\Controllers\ReportCardController;
 use App\Http\Controllers\ReportCardGroupConfirmationController;
@@ -574,6 +575,11 @@ Route::middleware(['auth', 'permission:manage-evaluations'])->group(function () 
 });
 
 Route::middleware(['auth', 'permission:view-ujian,manage-ujian'])->group(function () {
+    Route::get('/kontrol/bacaan-harian', [ReadingRecordController::class, 'index'])
+        ->name('reading-records.index');
+    Route::get('/kontrol/bacaan-harian/{generus}/cetak', [ReadingRecordController::class, 'print'])
+        ->whereNumber('generus')
+        ->name('reading-records.print');
     Route::get('/kontrol/bacaan', [KontrolController::class, 'batch'])
         ->defaults('category', 'bacaan')
         ->name('kontrol.bacaan');
@@ -595,6 +601,15 @@ Route::middleware(['auth', 'permission:view-ujian,manage-ujian'])->group(functio
 });
 
 Route::middleware(['auth', 'permission:manage-ujian'])->group(function () {
+    Route::post('/kontrol/bacaan-harian/{generus}', [ReadingRecordController::class, 'store'])
+        ->whereNumber('generus')
+        ->name('reading-records.store');
+    Route::put('/kontrol/bacaan-harian/catatan/{readingRecord}', [ReadingRecordController::class, 'update'])
+        ->whereNumber('readingRecord')
+        ->name('reading-records.update');
+    Route::delete('/kontrol/bacaan-harian/catatan/{readingRecord}', [ReadingRecordController::class, 'destroy'])
+        ->whereNumber('readingRecord')
+        ->name('reading-records.destroy');
     Route::post('/kontrol/bacaan', [KontrolController::class, 'saveBatch'])
         ->defaults('category', 'bacaan')
         ->name('kontrol.bacaan.save');

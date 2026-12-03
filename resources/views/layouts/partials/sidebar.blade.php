@@ -92,7 +92,7 @@
                     ['label' => 'Konfirmasi Kenaikan Kelas', 'route' => 'report-card-group-confirmations.index', 'permission' => ['confirm-report-card-publishing']],
                 ]],
                 ['label' => 'Kontrol Harian', 'icon' => 'clipboard-check', 'items' => [
-                    ['label' => 'Kontrol Bacaan', 'route' => 'kontrol.bacaan', 'permission' => ['view-ujian', 'manage-ujian']],
+                    ['label' => 'Kontrol Bacaan', 'route' => 'reading-records.index', 'permission' => ['view-ujian', 'manage-ujian']],
                     ['label' => 'Kontrol Hafalan', 'route' => 'kontrol.hafalan', 'permission' => ['view-ujian', 'manage-ujian']],
                     ['label' => 'Kontrol Menulis', 'route' => 'kontrol.menulis', 'permission' => ['view-ujian', 'manage-ujian']],
                     ['label' => 'Kontrol Praktik Ibadah', 'route' => 'kontrol.praktik-ibadah', 'permission' => ['view-ujian', 'manage-ujian']],
