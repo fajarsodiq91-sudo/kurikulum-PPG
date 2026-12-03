@@ -278,7 +278,7 @@ class ReadingRecordController extends Controller
     }
 
     /**
-     * Seluruh materi bacaan RPP dari semua kelas, dikelompokkan per kelas, ditambah materi lain
+     * Seluruh materi bacaan RPP dari semua kelas (Jenis = bacaan, atau berada di kategori bacaan), dikelompokkan per kelas, ditambah materi lain
      * yang perlu tetap bisa dipilih (materi lama di baris yang diedit / catatan terakhir murid).
      *
      * @param  list<string|null>  $extraTitles
@@ -288,9 +288,10 @@ class ReadingRecordController extends Controller
     {
         $seen = [];
         $options = LearningMaterial::where('is_active', true)
-            ->whereHas('materialChapter', fn (Builder $chapter) => $chapter
-                ->where('is_active', true)
-                ->whereHas('materialCategory', fn (Builder $category) => $category->where('is_active', true)->whereIn('code', self::MATERIAL_CODES)))
+            ->whereHas('materialChapter', fn (Builder $chapter) => $chapter->where('is_active', true))
+            ->where(fn (Builder $query) => $query
+                ->where('jenis', 'bacaan')
+                ->orWhereHas('materialChapter.materialCategory', fn (Builder $category) => $category->where('is_active', true)->whereIn('code', self::MATERIAL_CODES)))
             ->with('materialChapter.materialCategory.classGrade')
             ->get()
             ->sortBy(fn (LearningMaterial $material): array => [

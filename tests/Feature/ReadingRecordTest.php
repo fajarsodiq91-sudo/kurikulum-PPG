@@ -88,7 +88,7 @@ class ReadingRecordTest extends TestCase
 
         $response = $this->get(route('reading-records.index', ['generus_id' => $this->generus->id]));
 
-        $this->assertSame(['Kelas 7' => ['Tilawati 3', 'Tilawati 4']], $response->viewData('materials')->all());
+        $this->assertSame(['Kelas 7' => ['Tilawati 3', 'Tilawati 4', 'Iqro 1']], $response->viewData('materials')->all());
         $response->assertSee('<option value="Tilawati 4" selected>', false);
 
         $this->post(route('reading-records.store', $this->generus), $this->payload(['material' => 'Bukan RPP']))
@@ -232,6 +232,11 @@ class ReadingRecordTest extends TestCase
         foreach ($titles as $index => $title) {
             LearningMaterial::create(['material_chapter_id' => $chapter->id, 'title' => $title, 'code' => "TLW-{$index}", 'sort_order' => $index, 'is_active' => true]);
         }
+
+        $otherCategory = MaterialCategory::create(['class_grade_id' => $classGrade->id, 'semester_id' => $semester->id, 'name' => 'Lain', 'code' => 'LAIN', 'sort_order' => 2, 'is_active' => true]);
+        $otherChapter = MaterialChapter::create(['material_category_id' => $otherCategory->id, 'name' => 'Campuran', 'code' => 'CMP', 'sort_order' => 1, 'is_active' => true]);
+        LearningMaterial::create(['material_chapter_id' => $otherChapter->id, 'title' => 'Iqro 1', 'code' => 'CMP-1', 'jenis' => 'bacaan', 'sort_order' => 1, 'is_active' => true]);
+        LearningMaterial::create(['material_chapter_id' => $otherChapter->id, 'title' => 'Doa Makan', 'code' => 'CMP-2', 'jenis' => 'hafalan', 'sort_order' => 2, 'is_active' => true]);
     }
 
     private function makeGenerus(string $number, Group $group, ?string $name = null): Generus
