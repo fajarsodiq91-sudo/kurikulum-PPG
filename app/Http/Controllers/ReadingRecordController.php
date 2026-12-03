@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ClassGrade;
 use App\Models\Generus;
 use App\Models\Group;
 use App\Models\LearningMaterial;
@@ -9,6 +10,7 @@ use App\Models\ReadingRecord;
 use App\Models\Teacher;
 use App\Models\Ujian;
 use App\Models\User;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +65,16 @@ class ReadingRecordController extends Controller
             ? ReadingRecord::where('generus_id', $generus->id)->orderByDesc('recorded_on')->orderByDesc('id')->value('material')
             : null;
 
+        $overview = $generus ? null : $this->latestRecordsOverview(
+            $request,
+            $user,
+            $group ? [$group->id] : $groups->when($villageId, fn (Collection $items): Collection => $items->where('village_id', $villageId))->pluck('id')->all(),
+            $groups->pluck('id')->all(),
+        );
+
         return view('reading-records.index', [
+            'overview' => $overview['students'] ?? null,
+            'overviewFilters' => $overview['filters'] ?? [],
             'isTeacher' => $user->teacher_id !== null,
             'villages' => $villages,
             'villageId' => $villageId,
@@ -200,14 +211,70 @@ class ReadingRecordController extends Controller
             return collect();
         }
 
+        return $this->rosterQuery($user, [$group->id])->with('learningClass')->orderBy('full_name')->get();
+    }
+
+    /**
+     * @param  list<int>  $groupIds
+     * @return Builder<Generus>
+     */
+    private function rosterQuery(User $user, array $groupIds): Builder
+    {
         $taughtClassIds = $user->teacher?->classGrades()->pluck('class_grades.id') ?? collect();
 
         return Generus::where('status', 'active')
-            ->inPlacement(['group_id' => [$group->id]])
-            ->when($taughtClassIds->isNotEmpty(), fn (Builder $query) => $query->whereIn('learning_class_id', $taughtClassIds))
-            ->with('learningClass')
+            ->inPlacement(['group_id' => $groupIds])
+            ->when($taughtClassIds->isNotEmpty(), fn (Builder $query) => $query->whereIn('learning_class_id', $taughtClassIds));
+    }
+
+    /**
+     * Semua murid dalam cakupan (urut nama A-Z) beserta catatan bacaan terakhirnya. Filter
+     * jilid/surat, lancar/ulang, dan guru berlaku pada catatan terakhir tersebut.
+     *
+     * @param  list<int>  $groupIds
+     * @param  list<int>  $visibleGroupIds
+     * @return array{students: LengthAwarePaginator<int, Generus>, filters: array<string, array<int|string, string>>}
+     */
+    private function latestRecordsOverview(Request $request, User $user, array $groupIds, array $visibleGroupIds): array
+    {
+        $latestRecord = fn (string $column): Builder => ReadingRecord::select($column)
+            ->whereColumn('reading_records.generus_id', 'generus.id')
+            ->orderByDesc('recorded_on')
+            ->orderByDesc('id')
+            ->limit(1);
+
+        $scopedStudentIds = $this->rosterQuery($user, $groupIds)->select('generus.id');
+        $recordsInScope = ReadingRecord::whereIn('generus_id', $scopedStudentIds);
+
+        $filters = [
+            'kelas' => ClassGrade::whereIn('id', $this->rosterQuery($user, $groupIds)->select('learning_class_id'))
+                ->orderBy('level_id')->orderBy('sort_order')->pluck('name', 'id')
+                ->map(fn (string $name): string => "Kelas {$name}")->all(),
+            'jilid' => (clone $recordsInScope)->distinct()->orderBy('material')->pluck('material', 'material')->all(),
+            'hasil' => ReadingRecord::RESULTS,
+            'guru' => (clone $recordsInScope)->distinct()->orderBy('teacher_name')->pluck('teacher_name', 'teacher_name')->all(),
+        ];
+
+        $students = $this->rosterQuery($user, $groupIds)
+            ->select('generus.*')
+            ->selectSub($latestRecord('id'), 'latest_reading_record_id')
+            ->when($request->filled('q'), fn (Builder $query) => $query->where('full_name', 'like', '%'.$request->string('q')->trim().'%'))
+            ->when($request->filled('kelas'), fn (Builder $query) => $query->where('learning_class_id', $request->integer('kelas')))
+            ->when($request->filled('jilid'), fn (Builder $query) => $query->where($latestRecord('material'), $request->string('jilid')->value()))
+            ->when($request->filled('hasil'), fn (Builder $query) => $query->where($latestRecord('result'), $request->string('hasil')->value()))
+            ->when($request->filled('guru'), fn (Builder $query) => $query->where($latestRecord('teacher_name'), $request->string('guru')->value()))
+            ->with([
+                'learningClass',
+                'assignments' => fn ($query) => $query->whereNull('ended_at')->whereIn('group_id', $visibleGroupIds)->with('group'),
+            ])
             ->orderBy('full_name')
-            ->get();
+            ->paginate(30)
+            ->withQueryString();
+
+        $records = ReadingRecord::whereIn('id', $students->pluck('latest_reading_record_id')->filter())->get()->keyBy('id');
+        $students->each(fn (Generus $student) => $student->setRelation('latestReadingRecord', $records->get($student->latest_reading_record_id)));
+
+        return ['students' => $students, 'filters' => $filters];
     }
 
     /**

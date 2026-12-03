@@ -95,6 +95,41 @@ class ReadingRecordTest extends TestCase
             ->assertSessionHasErrors('material');
     }
 
+    public function test_landing_page_lists_each_students_latest_record_within_the_users_area(): void
+    {
+        $siblingStudent = $this->makeGenerus('BACA-3', $this->siblingGroup);
+        ReadingRecord::create([...$this->payload(['recorded_on' => now()->subDays(3)->toDateString()]), 'generus_id' => $this->generus->id]);
+        ReadingRecord::create([...$this->payload(['material' => 'Tilawati 4', 'recorded_on' => now()->subDay()->toDateString()]), 'generus_id' => $this->generus->id]);
+        ReadingRecord::create([...$this->payload(), 'generus_id' => $this->outsider->id]);
+
+        $response = $this->actingAs($this->makeUser(['manage-ujian'], 'village', $this->village->id))
+            ->get(route('reading-records.index'))
+            ->assertOk();
+
+        $overview = $response->viewData('overview');
+        $this->assertSame([$this->generus->id, $siblingStudent->id], $overview->pluck('id')->all());
+        $this->assertSame('Tilawati 4', $overview->first()->latestReadingRecord->material);
+        $this->assertNull($overview->last()->latestReadingRecord);
+        $response->assertSee('Belum ada catatan');
+    }
+
+    public function test_landing_page_is_sorted_by_name_and_filters_on_the_latest_record(): void
+    {
+        $alpha = $this->makeGenerus('BACA-4', $this->group, 'Abdul');
+        $zaid = $this->makeGenerus('BACA-5', $this->group, 'Zaid');
+        ReadingRecord::create([...$this->payload(['recorded_on' => now()->subDays(5)->toDateString()]), 'generus_id' => $alpha->id]);
+        ReadingRecord::create([...$this->payload(['material' => 'Tilawati 4', 'result' => 'ulang', 'teacher_name' => 'Guru Bacaan']), 'generus_id' => $alpha->id]);
+        ReadingRecord::create([...$this->payload(), 'generus_id' => $zaid->id]);
+        $this->actingAs($this->makeUser(['manage-ujian'], 'group', $this->group->id));
+
+        $ids = fn (array $query): array => $this->get(route('reading-records.index', $query))->viewData('overview')->pluck('id')->all();
+
+        $this->assertSame([$alpha->id, $this->generus->id, $zaid->id], $ids([]));
+        $this->assertSame([$zaid->id], $ids(['jilid' => 'Tilawati 3']));
+        $this->assertSame([$alpha->id], $ids(['hasil' => 'ulang', 'guru' => 'Guru Bacaan']));
+        $this->assertSame([$zaid->id], $ids(['q' => 'zai']));
+    }
+
     public function test_village_user_only_picks_a_group_in_their_village(): void
     {
         $user = $this->makeUser(['manage-ujian'], 'village', $this->village->id);
@@ -199,9 +234,9 @@ class ReadingRecordTest extends TestCase
         }
     }
 
-    private function makeGenerus(string $number, Group $group): Generus
+    private function makeGenerus(string $number, Group $group, ?string $name = null): Generus
     {
-        $generus = Generus::create(['registration_number' => $number, 'full_name' => "Murid {$number}", 'status' => 'active']);
+        $generus = Generus::create(['registration_number' => $number, 'full_name' => $name ?? "Murid {$number}", 'status' => 'active']);
         GenerusAssignment::create(['generus_id' => $generus->id, 'group_id' => $group->id, 'assigned_at' => now()]);
 
         return $generus;

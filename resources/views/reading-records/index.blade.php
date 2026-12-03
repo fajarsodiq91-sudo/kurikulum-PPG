@@ -178,5 +178,59 @@
             </div>
             <div class="mt-4">{{ $records->links() }}</div>
         </section>
+    @elseif ($overview)
+        <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h3 class="mb-4 text-sm font-semibold text-slate-900">Catatan Bacaan Terakhir{{ $group ? ' · '.$group->name : '' }}</h3>
+            <x-filter-bar :action="route('reading-records.index', array_filter(['village_id' => request('village_id'), 'group_id' => request('group_id')]))" search-placeholder="Cari nama murid...">
+                @foreach (['village_id', 'group_id'] as $keep)
+                    @if (request()->filled($keep))
+                        <input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">
+                    @endif
+                @endforeach
+                <x-filter-select name="kelas" label="Kelas" :options="$overviewFilters['kelas']" />
+                <x-filter-select name="jilid" label="Jilid / Surat" :options="$overviewFilters['jilid']" />
+                <x-filter-select name="hasil" label="Lancar / Ulang" :options="$overviewFilters['hasil']" />
+                <x-filter-select name="guru" label="Guru" :options="$overviewFilters['guru']" />
+            </x-filter-bar>
+            <div class="overflow-auto">
+                <table class="data-table min-w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200">
+                            <th class="py-3 pr-4">Murid</th>
+                            <th class="py-3 pr-4">Kelompok</th>
+                            <th class="py-3 pr-4">Kelas</th>
+                            <th class="py-3 pr-4">Tanggal</th>
+                            <th class="py-3 pr-4">Jilid / Surat</th>
+                            <th class="py-3 pr-4">Halaman / Ayat</th>
+                            <th class="py-3 pr-4">Lancar / Ulang</th>
+                            <th class="py-3">Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($overview as $student)
+                            @php($latest = $student->latestReadingRecord)
+                            @php($studentGroup = $student->assignments->first()?->group)
+                            <tr class="border-b border-slate-100">
+                                <td class="py-3 pr-4 font-medium" data-primary>
+                                    <a href="{{ route('reading-records.index', ['village_id' => $studentGroup?->village_id, 'group_id' => $studentGroup?->id, 'generus_id' => $student->id]) }}" class="text-brand-700 hover:underline">{{ $student->full_name }}</a>
+                                </td>
+                                <td class="py-3 pr-4" data-label="Kelompok">{{ $studentGroup?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Kelas">{{ $student->learningClass?->name ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Tanggal">{{ $latest?->recorded_on->format('d/m/Y') ?? 'Belum ada catatan' }}</td>
+                                <td class="py-3 pr-4" data-label="Jilid / Surat">{{ $latest?->material ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Halaman / Ayat">{{ $latest?->page_or_verse ?? '-' }}</td>
+                                <td class="py-3 pr-4" data-label="Lancar / Ulang">{{ $latest ? (\App\Models\ReadingRecord::RESULTS[$latest->result] ?? $latest->result) : '-' }}</td>
+                                <td class="py-3" data-label="Guru">{{ $latest?->teacher_name ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="py-4"><x-empty-state title="Tidak ada murid aktif dalam cakupan ini." filterable class="border-none bg-transparent" /></td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-4">{{ $overview->links() }}</div>
+        </section>
     @endif
 @endsection
