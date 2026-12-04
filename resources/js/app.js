@@ -1,3 +1,5 @@
+import './coverflow';
+
 const sidebar = document.querySelector('#app-sidebar');
 const backdrop = document.querySelector('#sidebar-backdrop');
 const toggle = document.querySelector('[data-sidebar-toggle]');

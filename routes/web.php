@@ -280,6 +280,9 @@ Route::middleware(['permission:view-generus,manage-generus'])->group(function ()
     Route::get('/generus/{generus}', [GenerusController::class, 'show'])
         ->whereNumber('generus')
         ->name('generus.show');
+    Route::get('/generus/{generus}/photo', [GenerusController::class, 'photo'])
+        ->whereNumber('generus')
+        ->name('generus.photo');
 });
 
 // Export mirrors the index's visibility scope, but requires login since it downloads the full data set.
@@ -319,6 +322,9 @@ Route::middleware(['auth', 'permission:manage-generus'])->group(function () {
 Route::middleware(['permission:view-teachers,manage-teachers'])->group(function () {
     Route::get('/teachers', [TeacherController::class, 'index'])
         ->name('teachers.index');
+    Route::get('/teachers/{teacher}/photo', [TeacherController::class, 'photo'])
+        ->whereNumber('teacher')
+        ->name('teachers.photo');
 });
 
 Route::middleware(['auth', 'permission:manage-teachers'])->group(function () {

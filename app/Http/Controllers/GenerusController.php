@@ -14,6 +14,7 @@ use App\Models\Region;
 use App\Models\User;
 use App\Models\Village;
 use App\Support\FaceDescriptors;
+use App\Support\ListView;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -29,6 +30,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class GenerusController extends Controller
@@ -89,6 +91,7 @@ class GenerusController extends Controller
         return view('generus.index', [
             'generus' => $generus,
             'canFilterMine' => $user?->teacher_id !== null,
+            'listView' => ListView::resolve($request, 'generus'),
         ]);
     }
 
@@ -257,6 +260,14 @@ class GenerusController extends Controller
         });
 
         return redirect()->route('generus.show', $generus)->with('success', 'Generus berhasil diterima dari pindah sambung.');
+    }
+
+    public function photo(Request $request, Generus $generus): StreamedResponse
+    {
+        $this->ensureGenerusIsVisible($request->user(), $generus);
+        abort_if(blank($generus->photo) || ! Storage::exists($generus->photo), 404);
+
+        return Storage::response($generus->photo, null, ['Cache-Control' => 'private, max-age=86400']);
     }
 
     public function show(Request $request, Generus $generus): View

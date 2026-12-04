@@ -230,6 +230,26 @@ class TeacherAndGuardianTest extends TestCase
             ->assertSee('src="data:image/svg+xml;base64,', false);
     }
 
+    public function test_teacher_photo_is_served_from_its_own_route(): void
+    {
+        Storage::fake();
+        Storage::put(Teacher::PHOTO_DIRECTORY.'/guru.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+        $teacher = Teacher::create(['name' => 'Guru Berfoto', 'status' => 'active', 'photo' => Teacher::PHOTO_DIRECTORY.'/guru.png']);
+        $withoutPhoto = Teacher::create(['name' => 'Guru Tanpa Foto', 'status' => 'active']);
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)->get(route('teachers.index'))
+            ->assertOk()
+            ->assertSee('src="'.route('teachers.photo', $teacher).'"', false);
+
+        $this->actingAs($admin)->get(route('teachers.photo', $teacher))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        $this->actingAs($admin)->get(route('teachers.photo', $withoutPhoto))
+            ->assertNotFound();
+    }
+
     public function test_group_scoped_user_teacher_placement_is_locked_to_own_group(): void
     {
         $this->createAdmin();

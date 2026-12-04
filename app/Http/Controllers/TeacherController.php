@@ -11,6 +11,7 @@ use App\Models\Teacher;
 use App\Models\User;
 use App\Models\Village;
 use App\Support\FaceDescriptors;
+use App\Support\ListView;
 use App\Support\Sheets\TeacherSheet;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,6 +25,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class TeacherController extends Controller
@@ -50,6 +52,7 @@ class TeacherController extends Controller
 
         return view('teachers.index', [
             'teachers' => $teachers,
+            'listView' => ListView::resolve($request, 'teachers'),
             'classGrades' => ClassGrade::where('is_active', true)->orderBy('sort_order')->get(),
             ...$this->placementOptions($request->user()),
         ]);
@@ -80,6 +83,14 @@ class TeacherController extends Controller
     public function import(Request $request): RedirectResponse
     {
         return $this->importSheet($request, new TeacherSheet($request->user()));
+    }
+
+    public function photo(Request $request, Teacher $teacher): StreamedResponse
+    {
+        $this->ensureVisible($request, $teacher);
+        abort_if(blank($teacher->photo) || ! Storage::exists($teacher->photo), 404);
+
+        return Storage::response($teacher->photo, null, ['Cache-Control' => 'private, max-age=86400']);
     }
 
     public function edit(Request $request, Teacher $teacher): View

@@ -1116,6 +1116,57 @@ class GenerusTest extends TestCase
             ->assertSee('href="'.route('generus.create').'"', false);
     }
 
+    public function test_generus_list_defaults_to_carousel_and_remembers_the_chosen_view(): void
+    {
+        Permission::create(['name' => 'view-generus', 'slug' => 'view-generus', 'module' => 'generus', 'is_active' => true]);
+        $region = Region::create(['name' => 'Karawang Timur', 'code' => 'KRT', 'is_active' => true]);
+        $village = Village::create(['region_id' => $region->id, 'name' => 'Desa A', 'code' => 'DSA', 'is_active' => true]);
+        $this->createPlacedGenerus($this->createGroupIn($village), 'PPG-VIEW-001', 'Generus Carousel');
+        $viewer = $this->createScopedUser('region', $region->id, 'view-generus');
+
+        $this->actingAs($viewer)->get(route('generus.index'))
+            ->assertOk()
+            ->assertSee('data-coverflow-item', false)
+            ->assertSee('Generus Carousel')
+            ->assertDontSee('data-table', false);
+
+        $this->actingAs($viewer)->get(route('generus.index', ['view' => 'table']))
+            ->assertOk()
+            ->assertSee('data-table', false)
+            ->assertDontSee('data-coverflow-item', false);
+
+        $this->actingAs($viewer)->get(route('generus.index'))
+            ->assertOk()
+            ->assertSee('data-table', false);
+    }
+
+    public function test_generus_photo_is_served_only_to_users_who_can_see_the_generus(): void
+    {
+        Storage::fake();
+        Permission::create(['name' => 'view-generus', 'slug' => 'view-generus', 'module' => 'generus', 'is_active' => true]);
+        $region = Region::create(['name' => 'Karawang Timur', 'code' => 'KRT', 'is_active' => true]);
+        $village = Village::create(['region_id' => $region->id, 'name' => 'Desa A', 'code' => 'DSA', 'is_active' => true]);
+        $group = $this->createGroupIn($village);
+        $generus = $this->createPlacedGenerus($group, 'PPG-PHOTO-001', 'Generus Berfoto');
+        $generus->update(['photo' => Storage::putFileAs(Generus::PHOTO_DIRECTORY, $this->fakePhoto(), 'foto.png')]);
+        $withoutPhoto = $this->createPlacedGenerus($group, 'PPG-PHOTO-002', 'Generus Tanpa Foto');
+
+        $this->actingAs($this->createScopedUser('group', $group->id, 'view-generus'))
+            ->get(route('generus.photo', $generus))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+
+        $this->actingAs($this->createScopedUser('group', $group->id, 'view-generus'))
+            ->get(route('generus.photo', $withoutPhoto))
+            ->assertNotFound();
+
+        $otherVillage = Village::create(['region_id' => $region->id, 'name' => 'Desa B', 'code' => 'DSB', 'is_active' => true]);
+
+        $this->actingAs($this->createScopedUser('village', $otherVillage->id, 'view-generus'))
+            ->get(route('generus.photo', $generus))
+            ->assertNotFound();
+    }
+
     private function fakePhoto(): UploadedFile
     {
         return UploadedFile::fake()->createWithContent(
