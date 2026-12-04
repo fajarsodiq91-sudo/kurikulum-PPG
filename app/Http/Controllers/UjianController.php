@@ -9,6 +9,7 @@ use App\Models\GradeScale;
 use App\Models\Group;
 use App\Models\Semester;
 use App\Models\Ujian;
+use App\Support\ListFilter;
 use App\Support\Sheets\UjianSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -21,10 +22,16 @@ class UjianController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Ujian::with(['generus', 'academicYear', 'semester'])->latest();
+        ListFilter::search($query, $request, ['title', 'generus.full_name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'tipe' => 'type', 'hasil' => 'result']);
+
         return view('ujians.index', [
-            'ujians' => StudentScope::limit(Ujian::with(['generus', 'academicYear', 'semester'])->latest(), StudentScope::viewIds(request()->user(), Ujian::MANAGE_PERMISSION))->paginate(25),
+            'ujians' => StudentScope::limit($query, StudentScope::viewIds($request->user(), Ujian::MANAGE_PERMISSION))->paginate(25)->withQueryString(),
+            'typeOptions' => Ujian::query()->distinct()->orderBy('type')->pluck('type', 'type')->filter()->all(),
+            'resultOptions' => Ujian::query()->whereNotNull('result')->distinct()->orderBy('result')->pluck('result', 'result')->all(),
             ...$this->formOptions(),
         ]);
     }

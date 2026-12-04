@@ -10,6 +10,7 @@ use App\Models\Group;
 use App\Models\Munaqosah;
 use App\Models\MunaqosahSchedule;
 use App\Models\Semester;
+use App\Support\ListFilter;
 use App\Support\Sheets\MunaqosahSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -23,10 +24,14 @@ class MunaqosahController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Munaqosah::with(['generus', 'academicYear', 'semester'])->latest();
+        ListFilter::search($query, $request, ['title', 'generus.full_name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'tipe' => 'type', 'keputusan' => 'decision']);
+
         return view('munaqosahs.index', [
-            'munaqosahs' => StudentScope::limit(Munaqosah::with(['generus', 'academicYear', 'semester'])->latest(), StudentScope::viewIds(request()->user(), Munaqosah::MANAGE_PERMISSION))->paginate(25),
+            'munaqosahs' => StudentScope::limit($query, StudentScope::viewIds($request->user(), Munaqosah::MANAGE_PERMISSION))->paginate(25)->withQueryString(),
             ...$this->formOptions(),
         ]);
     }

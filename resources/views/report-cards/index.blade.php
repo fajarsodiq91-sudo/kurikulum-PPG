@@ -5,11 +5,15 @@
 @section('breadcrumb', 'Rapor / Rapor Generus')
 
 @section('content')
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('report-cards.export')])
+    <x-filter-bar :action="route('report-cards.index')" :export-url="route('report-cards.export')" search-placeholder="Cari nama generus...">
+            <x-filter-select name="tahun" label="Tahun" :options="$academicYears" />
+            <x-filter-select name="semester" label="Semester" :options="$semesters" />
+            <x-filter-select name="predikat" label="Predikat" :options="$predicateOptions" />
+    </x-filter-bar>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
             @if (\App\Support\Access::can('manage-report-cards'))
-            <div class="lg:col-span-1 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Tambah Rapor</h2>
                 <form method="POST" action="{{ route('report-cards.store') }}">
                     @csrf
@@ -20,7 +24,7 @@
             </div>
             @endif
 
-            <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="min-w-0 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Rapor</h2>
                 <div class="overflow-auto sm:max-h-[70vh]">
                     <table class="data-table min-w-full text-left text-sm">
@@ -42,7 +46,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="py-4"><x-empty-state title="Belum ada rapor." class="border-none bg-transparent" /></td>
+                                    <td colspan="4" class="py-4"><x-empty-state filterable title="Belum ada rapor." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

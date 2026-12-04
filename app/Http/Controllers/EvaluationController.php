@@ -8,6 +8,7 @@ use App\Models\Evaluation;
 use App\Models\LearningMaterial;
 use App\Models\Semester;
 use App\Models\Teacher;
+use App\Support\ListFilter;
 use App\Support\Sheets\EvaluationSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,10 +19,14 @@ class EvaluationController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Evaluation::with(['teacher', 'material', 'semester', 'academicYear'])->latest();
+        ListFilter::search($query, $request, ['title', 'teacher.name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'tipe' => 'type', 'status_evaluasi' => 'status']);
+
         return view('evaluations.index', [
-            'evaluations' => Evaluation::with(['teacher', 'material', 'semester', 'academicYear'])->latest()->paginate(25),
+            'evaluations' => $query->paginate(25)->withQueryString(),
             'teachers' => Teacher::where('status', 'active')->get(),
             'materials' => LearningMaterial::where('is_active', true)->get(),
             'semesters' => Semester::where('is_active', true)->get(),

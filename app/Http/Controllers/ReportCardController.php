@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Generus;
 use App\Models\ReportCard;
 use App\Models\Semester;
+use App\Support\ListFilter;
 use App\Support\ReportCardScores;
 use App\Support\Sheets\ReportCardSheet;
 use App\Support\StudentScope;
@@ -20,10 +21,15 @@ class ReportCardController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = ReportCard::with(['generus', 'academicYear', 'semester'])->latest();
+        ListFilter::search($query, $request, ['generus.full_name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'predikat' => 'predicate']);
+
         return view('report-cards.index', [
-            'reportCards' => StudentScope::limit(ReportCard::with(['generus', 'academicYear', 'semester'])->latest(), StudentScope::viewIds(request()->user(), 'manage-report-cards'))->paginate(25),
+            'reportCards' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-report-cards'))->paginate(25)->withQueryString(),
+            'predicateOptions' => ReportCard::query()->whereNotNull('predicate')->distinct()->orderBy('predicate')->pluck('predicate', 'predicate')->all(),
             ...$this->formOptions(),
         ]);
     }

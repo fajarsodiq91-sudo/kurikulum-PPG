@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\Evaluation;
 use App\Models\EvaluationScore;
 use App\Models\Generus;
+use App\Support\ListFilter;
 use App\Support\Sheets\EvaluationScoreSheet;
 use App\Support\StudentScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,10 +20,15 @@ class EvaluationScoreController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = EvaluationScore::with(['evaluation', 'generus'])->latest();
+        ListFilter::search($query, $request, ['generus.full_name', 'evaluation.title']);
+        ListFilter::equals($query, $request, ['evaluasi' => 'evaluation_id', 'grade_filter' => 'grade']);
+
         return view('evaluation-scores.index', [
-            'scores' => StudentScope::limit(EvaluationScore::with(['evaluation', 'generus'])->latest(), StudentScope::viewIds(request()->user(), 'manage-evaluations'))->paginate(25),
+            'scores' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-evaluations'))->paginate(25)->withQueryString(),
+            'gradeOptions' => EvaluationScore::query()->whereNotNull('grade')->distinct()->orderBy('grade')->pluck('grade', 'grade')->all(),
             ...$this->formOptions(),
         ]);
     }
