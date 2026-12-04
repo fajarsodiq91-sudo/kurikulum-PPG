@@ -7,7 +7,7 @@
         'Hadir bln ini' => $item->attendances_this_month_count > 0 ? (int) round($item->present_this_month_count / $item->attendances_this_month_count * 100).'%' : null,
     ]);
 @endphp
-<x-coverflow-card :variant="$variant" :href="route('generus.show', $item)" :name="$item->full_name" :photo="$item->photo ? route('generus.photo', $item) : null"
+<x-coverflow-card :variant="$variant" :href="route('generus.show', $item)" :name="$item->full_name" :photo="$item->photo ? route('generus.photo', [$item, 'size' => 'card']) : null"
     :accent="match ($level?->code) { 'CB' => 'amber', 'PD' => 'pink', 'PR' => 'emerald', 'RM' => 'sky', 'PN' => 'violet', default => null }" :accent-label="$level?->name"
     :facts="$facts"
     :subtitle="($item->registration_number ? $item->registration_number.' · ' : '').($assignment ? ($assignment->village?->name ?? '-').' / '.($assignment->group?->name ?? '-') : 'Belum ditempatkan')">

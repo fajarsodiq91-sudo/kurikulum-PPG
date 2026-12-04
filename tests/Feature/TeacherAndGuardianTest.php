@@ -240,7 +240,7 @@ class TeacherAndGuardianTest extends TestCase
 
         $this->actingAs($admin)->get(route('teachers.index'))
             ->assertOk()
-            ->assertSee('src="'.route('teachers.photo', $teacher).'"', false)
+            ->assertSee('src="'.route('teachers.photo', [$teacher, 'size' => 'card']).'"', false)
             ->assertSee('Murid binaan')
             ->assertSee('Belum ada foto');
 
@@ -248,7 +248,41 @@ class TeacherAndGuardianTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'image/png');
 
+        $this->actingAs($admin)->get(route('teachers.photo', [$teacher, 'size' => 'card']))
+            ->assertOk()
+            ->assertHeader('Content-Type', function_exists('imagecreatefromstring') ? 'image/jpeg' : 'image/png');
+
         $this->actingAs($admin)->get(route('teachers.photo', $withoutPhoto))
+            ->assertNotFound();
+    }
+
+    public function test_teacher_detail_page_shows_profile_students_and_recent_sessions(): void
+    {
+        $teacher = Teacher::create(['registration_number' => '260999010', 'name' => 'Ustadz Detail', 'phone' => '081234567890', 'status' => 'active']);
+        $student = Generus::create(['registration_number' => 'PPG-DETAIL-1', 'full_name' => 'Murid Binaan Satu', 'status' => 'active']);
+        $teacher->students()->attach($student);
+
+        $this->actingAs($this->createAdmin())
+            ->get(route('teachers.show', $teacher))
+            ->assertOk()
+            ->assertSee('Ustadz Detail')
+            ->assertSee('260999010')
+            ->assertSee('081234567890')
+            ->assertSee('Murid Binaan Satu')
+            ->assertSee('1 generus')
+            ->assertSee('href="'.route('teachers.edit', $teacher).'"', false);
+    }
+
+    public function test_teacher_detail_page_is_not_found_outside_the_viewers_scope(): void
+    {
+        $this->createAdmin();
+        $region = Region::create(['name' => 'Karawang Timur', 'code' => 'KRT', 'is_active' => true]);
+        $village = Village::create(['region_id' => $region->id, 'name' => 'Desa A', 'code' => 'DSA', 'is_active' => true]);
+        $otherVillage = Village::create(['region_id' => $region->id, 'name' => 'Desa B', 'code' => 'DSB', 'is_active' => true]);
+        $teacher = Teacher::create(['name' => 'Guru Desa B', 'status' => 'active', 'region_id' => $region->id, 'village_id' => $otherVillage->id]);
+
+        $this->actingAs($this->createScopedTeacherManager('village', $village->id))
+            ->get(route('teachers.show', $teacher))
             ->assertNotFound();
     }
 

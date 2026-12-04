@@ -322,6 +322,9 @@ Route::middleware(['auth', 'permission:manage-generus'])->group(function () {
 Route::middleware(['permission:view-teachers,manage-teachers'])->group(function () {
     Route::get('/teachers', [TeacherController::class, 'index'])
         ->name('teachers.index');
+    Route::get('/teachers/{teacher}', [TeacherController::class, 'show'])
+        ->whereNumber('teacher')
+        ->name('teachers.show');
     Route::get('/teachers/{teacher}/photo', [TeacherController::class, 'photo'])
         ->whereNumber('teacher')
         ->name('teachers.photo');

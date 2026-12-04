@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Support\FaceDescriptors;
 use App\Support\ListView;
+use App\Support\PhotoThumbnail;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -271,9 +272,8 @@ class GenerusController extends Controller
     public function photo(Request $request, Generus $generus): StreamedResponse
     {
         $this->ensureGenerusIsVisible($request->user(), $generus);
-        abort_if(blank($generus->photo) || ! Storage::exists($generus->photo), 404);
 
-        return Storage::response($generus->photo, null, ['Cache-Control' => 'private, max-age=86400']);
+        return PhotoThumbnail::response((string) $generus->photo, $request->query('size'));
     }
 
     public function show(Request $request, Generus $generus): View

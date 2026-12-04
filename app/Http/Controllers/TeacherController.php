@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Support\FaceDescriptors;
 use App\Support\ListView;
+use App\Support\PhotoThumbnail;
 use App\Support\Sheets\TeacherSheet;
 use chillerlan\QRCode\QRCode;
 use Illuminate\Database\Eloquent\Builder;
@@ -86,12 +87,27 @@ class TeacherController extends Controller
         return $this->importSheet($request, new TeacherSheet($request->user()));
     }
 
+    public function show(Request $request, Teacher $teacher): View
+    {
+        $this->ensureVisible($request, $teacher);
+
+        $teacher->load([
+            'region',
+            'village',
+            'group',
+            'classGrades',
+            'students' => fn ($query) => $query->with('learningClass')->orderBy('full_name'),
+            'learningSessions' => fn ($query) => $query->with('material')->latest('session_date')->limit(5),
+        ]);
+
+        return view('teachers.show', ['teacher' => $teacher]);
+    }
+
     public function photo(Request $request, Teacher $teacher): StreamedResponse
     {
         $this->ensureVisible($request, $teacher);
-        abort_if(blank($teacher->photo) || ! Storage::exists($teacher->photo), 404);
 
-        return Storage::response($teacher->photo, null, ['Cache-Control' => 'private, max-age=86400']);
+        return PhotoThumbnail::response((string) $teacher->photo, $request->query('size'));
     }
 
     public function edit(Request $request, Teacher $teacher): View

@@ -35,7 +35,7 @@ const initCoverflow = (root) => {
 
 		if (photo) {
 			const image = document.createElement('img');
-			image.src = photo.getAttribute('src');
+			image.src = photo.getAttribute('src').replace('size=card', 'size=thumb');
 			image.alt = '';
 			image.loading = 'lazy';
 			image.draggable = false;
