@@ -81,7 +81,7 @@
                     </label>
                     <label class="lg:col-span-3">
                         <span class="mb-1 block text-xs font-medium text-slate-600">Jilid / Surat</span>
-                        @php $selectedMaterial = old('material', $editing?->material ?? $lastMaterial); @endphp
+                        @php $selectedMaterial = old('material', $editing?->material ?? $defaultMaterial); @endphp
                         <select id="material" name="material" required class="{{ $field }}">
                             <option value="">Pilih materi...</option>
                             @foreach ($materials as $classLabel => $titles)

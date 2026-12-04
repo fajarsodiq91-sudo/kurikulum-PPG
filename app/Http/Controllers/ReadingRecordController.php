@@ -10,6 +10,7 @@ use App\Models\ReadingRecord;
 use App\Models\Teacher;
 use App\Models\Ujian;
 use App\Models\User;
+use App\Support\GradePromotionService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -93,8 +94,8 @@ class ReadingRecordController extends Controller
             'records' => $records,
             'editing' => $editing,
             'canManage' => $canManage,
-            'materials' => $generus && $canManage ? $this->materialOptions([$editing?->material, $lastMaterial]) : collect(),
-            'lastMaterial' => $lastMaterial,
+            'materials' => $materials = ($generus && $canManage ? $this->materialOptions($generus, [$editing?->material]) : collect()),
+            'defaultMaterial' => $this->defaultMaterial($generus, $materials, $lastMaterial),
             'teacherNames' => $generus && $canManage ? $this->teacherNamesFor($generus, $editing) : collect(),
             'defaultTeacherName' => $user->teacher?->name ?? '',
         ]);
@@ -151,10 +152,7 @@ class ReadingRecordController extends Controller
     {
         return $request->validate([
             'recorded_on' => ['required', 'date', 'before_or_equal:today'],
-            'material' => ['required', 'string', Rule::in($this->materialOptions([
-                $record?->material,
-                ReadingRecord::where('generus_id', $generus->id)->latest('recorded_on')->latest('id')->value('material'),
-            ])->flatten()->all())],
+            'material' => ['required', 'string', Rule::in($this->materialOptions($generus, [$record?->material])->flatten()->all())],
             'page_or_verse' => ['required', 'string', 'max:100'],
             'result' => ['required', Rule::in(array_keys(ReadingRecord::RESULTS))],
             'teacher_name' => ['required', 'string', Rule::in($this->teacherNamesFor($generus, $record)->all())],
@@ -306,16 +304,19 @@ class ReadingRecordController extends Controller
     }
 
     /**
-     * Seluruh materi bacaan RPP dari semua kelas (Jenis = bacaan, atau berada di kategori bacaan), dikelompokkan per kelas, ditambah materi lain
-     * yang perlu tetap bisa dipilih (materi lama di baris yang diedit / catatan terakhir murid).
+     * Materi bacaan RPP (Jenis = bacaan, atau berada di kategori bacaan) untuk kelas KBM murid
+     * dan satu kelas di atasnya, dikelompokkan per kelas, ditambah materi lama di baris yang
+     * sedang diedit. Murid tanpa kelas KBM mendapat materi bacaan semua kelas.
      *
      * @param  list<string|null>  $extraTitles
      * @return Collection<string, list<string>>
      */
-    private function materialOptions(array $extraTitles = []): Collection
+    private function materialOptions(Generus $generus, array $extraTitles = []): Collection
     {
+        $classGradeIds = $this->readingClassGradeIds($generus);
         $seen = [];
         $options = LearningMaterial::where('is_active', true)
+            ->when($classGradeIds !== [], fn (Builder $query) => $query->whereHas('materialChapter.materialCategory', fn (Builder $category) => $category->whereIn('class_grade_id', $classGradeIds)))
             ->whereHas('materialChapter', fn (Builder $chapter) => $chapter->where('is_active', true))
             ->where(fn (Builder $query) => $query
                 ->where('jenis', 'bacaan')
@@ -341,6 +342,38 @@ class ReadingRecordController extends Controller
         $extras = collect($extraTitles)->filter()->reject(fn (string $title): bool => isset($seen[$title]))->unique()->values()->all();
 
         return $extras === [] ? $options : $options->put('Lainnya', $extras);
+    }
+
+    /**
+     * Kelas KBM murid dan kelas berikutnya dalam urutan kenaikan kelas.
+     *
+     * @return list<int>
+     */
+    private function readingClassGradeIds(Generus $generus): array
+    {
+        $classGrade = $generus->learningClass;
+
+        if (! $classGrade) {
+            return [];
+        }
+
+        return array_values(array_filter([$classGrade->id, GradePromotionService::nextClassGradeFor($classGrade)?->id]));
+    }
+
+    /**
+     * Materi terakhir murid bila masih ada di pilihan; jika tidak, materi pertama di kelasnya sendiri.
+     *
+     * @param  Collection<string, list<string>>  $materials
+     */
+    private function defaultMaterial(?Generus $generus, Collection $materials, ?string $lastMaterial): ?string
+    {
+        if ($lastMaterial !== null && in_array($lastMaterial, $materials->flatten()->all(), true)) {
+            return $lastMaterial;
+        }
+
+        $ownClass = $generus?->learningClass ? 'Kelas '.$generus->learningClass->name : null;
+
+        return $materials->get($ownClass)[0] ?? null;
     }
 
     /**

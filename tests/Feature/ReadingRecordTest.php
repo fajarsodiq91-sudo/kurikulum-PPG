@@ -8,6 +8,7 @@ use App\Models\Generus;
 use App\Models\GenerusAssignment;
 use App\Models\Group;
 use App\Models\LearningMaterial;
+use App\Models\Level;
 use App\Models\MaterialCategory;
 use App\Models\MaterialChapter;
 use App\Models\Permission;
@@ -93,6 +94,24 @@ class ReadingRecordTest extends TestCase
 
         $this->post(route('reading-records.store', $this->generus), $this->payload(['material' => 'Bukan RPP']))
             ->assertSessionHasErrors('material');
+    }
+
+    public function test_material_options_cover_the_students_class_and_the_next_one_defaulting_to_their_own_class(): void
+    {
+        $level = Level::create(['name' => 'Caberawit', 'code' => 'CBR', 'sort_order' => 1, 'is_active' => true]);
+        $kelas7 = ClassGrade::where('name', '7')->firstOrFail();
+        $kelas7->update(['level_id' => $level->id]);
+        $this->makeClassMaterials('8', $level, 2, 'Al-Quran Juz 1');
+        $this->makeClassMaterials('9', $level, 3, 'Al-Quran Juz 2');
+        $this->generus->update(['learning_class_id' => $kelas7->id]);
+        $this->actingAs($this->makeTeacherUser());
+
+        $response = $this->get(route('reading-records.index', ['generus_id' => $this->generus->id]));
+
+        $this->assertSame(['Kelas 7' => ['Tilawati 3', 'Tilawati 4', 'Iqro 1'], 'Kelas 8' => ['Al-Quran Juz 1']], $response->viewData('materials')->all());
+        $response->assertSee('<option value="Tilawati 3" selected>', false);
+        $this->post(route('reading-records.store', $this->generus), $this->payload(['material' => 'Al-Quran Juz 2']))->assertSessionHasErrors('material');
+        $this->post(route('reading-records.store', $this->generus), $this->payload(['material' => 'Al-Quran Juz 1']))->assertSessionHasNoErrors();
     }
 
     public function test_landing_page_lists_each_students_latest_record_within_the_users_area(): void
@@ -254,6 +273,16 @@ class ReadingRecordTest extends TestCase
         $otherChapter = MaterialChapter::create(['material_category_id' => $otherCategory->id, 'name' => 'Campuran', 'code' => 'CMP', 'sort_order' => 1, 'is_active' => true]);
         LearningMaterial::create(['material_chapter_id' => $otherChapter->id, 'title' => 'Iqro 1', 'code' => 'CMP-1', 'jenis' => 'bacaan', 'sort_order' => 1, 'is_active' => true]);
         LearningMaterial::create(['material_chapter_id' => $otherChapter->id, 'title' => 'Doa Makan', 'code' => 'CMP-2', 'jenis' => 'hafalan', 'sort_order' => 2, 'is_active' => true]);
+    }
+
+    private function makeClassMaterials(string $name, Level $level, int $sortOrder, string $title): ClassGrade
+    {
+        $classGrade = ClassGrade::create(['name' => $name, 'code' => "K{$name}", 'level_id' => $level->id, 'sort_order' => $sortOrder, 'is_active' => true]);
+        $category = MaterialCategory::create(['class_grade_id' => $classGrade->id, 'semester_id' => Semester::value('id'), 'name' => 'Baca', 'code' => 'BACA', 'sort_order' => 1, 'is_active' => true]);
+        $chapter = MaterialChapter::create(['material_category_id' => $category->id, 'name' => 'Quran', 'code' => "QRN{$name}", 'sort_order' => 1, 'is_active' => true]);
+        LearningMaterial::create(['material_chapter_id' => $chapter->id, 'title' => $title, 'code' => "QRN{$name}-1", 'sort_order' => 1, 'is_active' => true]);
+
+        return $classGrade;
     }
 
     private function makeGenerus(string $number, Group $group, ?string $name = null): Generus
