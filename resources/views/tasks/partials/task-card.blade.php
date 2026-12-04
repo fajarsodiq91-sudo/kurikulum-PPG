@@ -11,6 +11,7 @@
     class="task-card p-3 {{ $priorityCardClass }}"
     data-priority="{{ $task->priority }}"
     data-assignee-ids="{{ $task->assignees->pluck('id')->implode(',') }}"
+    data-search="{{ \Illuminate\Support\Str::lower(implode(' ', [$task->title, $task->description, $task->bucket, $task->assignees->pluck('name')->join(' '), $task->assignedBy?->name])) }}"
 >
     <h4 class="text-sm font-semibold text-slate-900">{{ $task->title }}</h4>
 

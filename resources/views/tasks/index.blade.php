@@ -299,6 +299,7 @@
 
     @if ($totalTasks > 0)
         <x-card class="mb-6 flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <input type="search" id="filter-search" placeholder="Cari judul, kategori, atau petugas..." aria-label="Cari tugas" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm sm:w-64">
             <label class="flex items-center gap-2 text-sm text-slate-600">
                 Prioritas
                 <select id="filter-priority" class="rounded-lg border border-slate-300 px-2 py-1.5 text-sm">
@@ -371,6 +372,7 @@
                                 class="task-card border-b border-slate-100 last:border-0"
                                 data-priority="{{ $task->priority }}"
                                 data-assignee-ids="{{ $task->assignees->pluck('id')->implode(',') }}"
+                                data-search="{{ \Illuminate\Support\Str::lower(implode(' ', [$task->title, $task->description, $task->bucket, $task->assignees->pluck('name')->join(' '), $task->assignedBy?->name])) }}"
                             >
                                 <td class="px-4 py-3" data-primary>
                                     <p class="font-medium text-slate-900">{{ $task->title }}</p>
@@ -618,6 +620,7 @@
             const priorityFilter = document.getElementById('filter-priority');
             const assigneeFilter = document.getElementById('filter-assignee');
             const resetButton = document.getElementById('filter-reset');
+            const searchInput = document.getElementById('filter-search');
 
             if (!priorityFilter || !assigneeFilter) {
                 return;
@@ -629,12 +632,14 @@
             function applyFilters() {
                 const priority = priorityFilter.value;
                 const assignee = assigneeFilter.value;
+                const term = (searchInput?.value || '').trim().toLowerCase();
 
                 cards.forEach(function (card) {
                     const matchesPriority = priority === '' || card.dataset.priority === priority;
                     const assigneeIds = (card.dataset.assigneeIds || '').split(',');
                     const matchesAssignee = assignee === '' || assigneeIds.includes(assignee);
-                    card.hidden = !(matchesPriority && matchesAssignee);
+                    const matchesSearch = term === '' || (card.dataset.search || '').includes(term);
+                    card.hidden = !(matchesPriority && matchesAssignee && matchesSearch);
                 });
 
                 sections.forEach(function (section) {
@@ -644,7 +649,11 @@
 
             priorityFilter.addEventListener('change', applyFilters);
             assigneeFilter.addEventListener('change', applyFilters);
+            searchInput?.addEventListener('input', applyFilters);
             resetButton?.addEventListener('click', function () {
+                if (searchInput) {
+                    searchInput.value = '';
+                }
                 priorityFilter.value = '';
                 assigneeFilter.value = '';
                 applyFilters();
