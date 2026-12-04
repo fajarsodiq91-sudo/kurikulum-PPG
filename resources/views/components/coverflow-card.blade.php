@@ -27,7 +27,7 @@
 <article
     @if ($isCarousel) data-coverflow-item data-search="{{ \Illuminate\Support\Str::lower($name.' '.$subtitle) }}" data-initials="{{ $initials }}" @endif
     @class([
-        'overflow-hidden rounded-2xl bg-slate-900 text-white',
+        'overflow-hidden rounded-2xl bg-brand-900 text-white',
         'absolute left-1/2 top-[44%] h-[22rem] w-60 shadow-2xl transition-[transform,opacity,filter] duration-500 ease-out will-change-transform [-webkit-box-reflect:below_10px_linear-gradient(transparent_72%,rgb(255_255_255/0.22))] sm:h-[26rem] sm:w-72' => $isCarousel,
         'relative h-96 shadow-md transition hover:-translate-y-1 hover:shadow-xl' => ! $isCarousel,
     ])>

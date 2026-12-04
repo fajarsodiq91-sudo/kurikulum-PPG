@@ -1,9 +1,9 @@
 @props(['label' => 'Carousel'])
 
 {{-- 3D coverflow carousel: each child marked [data-coverflow-item] becomes a card. Driven by resources/js/coverflow.js. --}}
-<div data-coverflow role="region" aria-roledescription="carousel" aria-label="{{ $label }}" tabindex="0" {{ $attributes->merge(['class' => 'relative isolate select-none overflow-hidden rounded-2xl bg-slate-900 py-4 outline-none']) }}>
+<div data-coverflow role="region" aria-roledescription="carousel" aria-label="{{ $label }}" tabindex="0" {{ $attributes->merge(['class' => 'relative isolate select-none overflow-hidden rounded-2xl bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 py-4 outline-none']) }}>
     <div data-coverflow-backdrop aria-hidden="true" class="absolute inset-0 -z-10 scale-125 bg-cover bg-center opacity-0 blur-3xl transition-opacity duration-700"></div>
-    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-b from-slate-900/30 via-slate-900/50 to-slate-900/80"></div>
+    <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950/30 via-brand-950/50 to-brand-950/85"></div>
 
     <div class="flex items-center justify-between gap-3 px-4">
         <label class="relative w-full max-w-60">
