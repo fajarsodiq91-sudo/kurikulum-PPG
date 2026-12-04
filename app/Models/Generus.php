@@ -130,6 +130,11 @@ class Generus extends Model
         return $this->hasMany(GenerusAssignment::class);
     }
 
+    public function sessionAttendances(): HasMany
+    {
+        return $this->hasMany(SessionAttendance::class);
+    }
+
     public function teachers(): BelongsToMany
     {
         return $this->belongsToMany(Teacher::class, 'teacher_generus')->withTimestamps();

@@ -240,7 +240,9 @@ class TeacherAndGuardianTest extends TestCase
 
         $this->actingAs($admin)->get(route('teachers.index'))
             ->assertOk()
-            ->assertSee('src="'.route('teachers.photo', $teacher).'"', false);
+            ->assertSee('src="'.route('teachers.photo', $teacher).'"', false)
+            ->assertSee('Murid binaan')
+            ->assertSee('Belum ada foto');
 
         $this->actingAs($admin)->get(route('teachers.photo', $teacher))
             ->assertOk()

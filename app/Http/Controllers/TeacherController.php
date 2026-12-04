@@ -40,7 +40,8 @@ class TeacherController extends Controller
         $status = $request->query('status', '');
 
         $teachers = Teacher::visibleTo($request->user())
-            ->with(['village', 'group'])
+            ->with(['village', 'group', 'classGrades'])
+            ->withCount('students')
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
                 $query->where(fn ($query) => $query->where('name', 'like', $like)->orWhere('registration_number', 'like', $like));

@@ -1,19 +1,59 @@
 /**
- * 3D coverflow carousel for [data-coverflow] (see components/coverflow.blade.php):
- * the active card faces front, neighbours rotate back in depth. Arrows, keyboard,
- * swipe/drag, and clicking a side card all move it.
+ * 3D coverflow carousel for [data-coverflow] (see components/coverflow.blade.php): the active
+ * card faces front, neighbours rotate back in depth over a blurred copy of the active photo.
+ * Moves with arrows, keyboard, swipe/drag, clicking a side card or thumbnail, "jump to name",
+ * and an optional autoplay that pauses while the carousel is hovered, touched or focused.
  */
 const VISIBLE_SIDE_CARDS = 3;
+const AUTOPLAY_INTERVAL_MS = 4000;
 
 const initCoverflow = (root) => {
 	const stage = root.querySelector('[data-coverflow-stage]');
 	const items = [...root.querySelectorAll('[data-coverflow-item]')];
 	const counter = root.querySelector('[data-coverflow-counter]');
 	const backdrop = root.querySelector('[data-coverflow-backdrop]');
+	const thumbs = root.querySelector('[data-coverflow-thumbs]');
+	const find = root.querySelector('[data-coverflow-find]');
+	const autoplayButton = root.querySelector('[data-coverflow-autoplay]');
+
+	if (items.length === 0) {
+		return;
+	}
+
+	let active = 0;
 	let backdropSrc = null;
 
+	const photoOf = (item) => item.querySelector('img');
+
+	const thumbButtons = items.map((item, index) => {
+		const button = document.createElement('button');
+		const photo = photoOf(item);
+
+		button.type = 'button';
+		button.className = 'relative h-12 w-12 shrink-0 overflow-hidden rounded-full border-2 border-transparent bg-brand-700 text-xs font-bold text-white/90 opacity-60 transition hover:opacity-100';
+		button.setAttribute('aria-label', `Tampilkan ${item.querySelector('h3')?.textContent?.trim() ?? index + 1}`);
+
+		if (photo) {
+			const image = document.createElement('img');
+			image.src = photo.getAttribute('src');
+			image.alt = '';
+			image.loading = 'lazy';
+			image.draggable = false;
+			image.className = 'h-full w-full object-cover';
+			button.append(image);
+		} else {
+			button.textContent = item.dataset.initials ?? '';
+		}
+
+		button.addEventListener('click', () => goTo(index));
+		thumbs?.append(button);
+
+		return button;
+	});
+
 	const updateBackdrop = () => {
-		const src = items[active]?.querySelector('img')?.currentSrc || items[active]?.querySelector('img')?.src || null;
+		const photo = photoOf(items[active]);
+		const src = photo ? photo.currentSrc || photo.src : null;
 
 		if (!backdrop || src === backdropSrc) {
 			return;
@@ -36,14 +76,6 @@ const initCoverflow = (root) => {
 		image.src = src;
 	};
 
-	if (items.length === 0) {
-		root.querySelectorAll('[data-coverflow-prev], [data-coverflow-next], [data-coverflow-counter]').forEach((el) => el.classList.add('hidden'));
-
-		return;
-	}
-
-	let active = 0;
-
 	const render = () => {
 		const spacing = stage.clientWidth < 640 ? 120 : 190;
 
@@ -62,6 +94,18 @@ const initCoverflow = (root) => {
 			item.querySelectorAll('a, button').forEach((el) => (el.tabIndex = offset === 0 ? 0 : -1));
 		});
 
+		thumbButtons.forEach((button, index) => {
+			const isActive = index === active;
+
+			button.classList.toggle('border-white', isActive);
+			button.classList.toggle('opacity-100', isActive);
+			button.classList.toggle('border-transparent', !isActive);
+			button.classList.toggle('opacity-60', !isActive);
+			button.setAttribute('aria-current', isActive ? 'true' : 'false');
+		});
+
+		thumbButtons[active]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+
 		if (counter) {
 			counter.textContent = `${active + 1} / ${items.length}`;
 		}
@@ -69,15 +113,19 @@ const initCoverflow = (root) => {
 		updateBackdrop();
 	};
 
-	const goTo = (index) => {
+	function goTo(index) {
 		active = Math.max(0, Math.min(items.length - 1, index));
 		render();
-	};
+	}
 
 	root.querySelector('[data-coverflow-prev]')?.addEventListener('click', () => goTo(active - 1));
 	root.querySelector('[data-coverflow-next]')?.addEventListener('click', () => goTo(active + 1));
 
 	root.addEventListener('keydown', (event) => {
+		if (event.target === find) {
+			return;
+		}
+
 		if (event.key === 'ArrowLeft') {
 			event.preventDefault();
 			goTo(active - 1);
@@ -94,6 +142,24 @@ const initCoverflow = (root) => {
 				goTo(index);
 			}
 		});
+	});
+
+	find?.addEventListener('input', () => {
+		const term = find.value.trim().toLowerCase();
+
+		if (term === '') {
+			find.classList.remove('border-rose-300');
+
+			return;
+		}
+
+		const match = items.findIndex((item) => (item.dataset.search ?? '').includes(term));
+
+		find.classList.toggle('border-rose-300', match === -1);
+
+		if (match !== -1) {
+			goTo(match);
+		}
 	});
 
 	let dragStartX = null;
@@ -131,6 +197,44 @@ const initCoverflow = (root) => {
 			dragged = false;
 		}
 	}, true);
+
+	let autoplayTimer = null;
+	let autoplayOn = false;
+	let interacting = false;
+
+	const tick = () => {
+		if (!interacting) {
+			goTo(active + 1 < items.length ? active + 1 : 0);
+		}
+	};
+
+	const setAutoplay = (on) => {
+		autoplayOn = on;
+		clearInterval(autoplayTimer);
+		autoplayTimer = on ? setInterval(tick, AUTOPLAY_INTERVAL_MS) : null;
+		autoplayButton?.setAttribute('aria-pressed', on ? 'true' : 'false');
+		autoplayButton?.querySelector('[data-icon-play]')?.classList.toggle('hidden', on);
+		autoplayButton?.querySelector('[data-icon-pause]')?.classList.toggle('hidden', !on);
+	};
+
+	autoplayButton?.addEventListener('click', () => setAutoplay(!autoplayOn));
+
+	const pause = () => {
+		interacting = true;
+	};
+	const resume = () => {
+		interacting = false;
+	};
+
+	stage.addEventListener('pointerenter', pause);
+	stage.addEventListener('pointerleave', resume);
+	stage.addEventListener('pointerdown', pause);
+	root.addEventListener('focusin', (event) => {
+		if (event.target !== autoplayButton) {
+			pause();
+		}
+	});
+	root.addEventListener('focusout', resume);
 
 	new ResizeObserver(render).observe(stage);
 	render();

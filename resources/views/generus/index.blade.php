@@ -29,20 +29,19 @@
             </div>
             <x-view-toggle :current="$listView" />
         </div>
-        @if ($listView === 'carousel')
+        @if ($listView !== 'table')
             @if ($generus->isEmpty())
                 <x-empty-state filterable title="Belum ada data generus" description="Tambahkan generus pertama untuk mulai mengelola pembinaan." class="mt-5" />
+            @elseif ($listView === 'grid')
+                <div class="mt-5 grid gap-4 grid-cols-[repeat(auto-fill,minmax(14rem,1fr))]">
+                    @foreach ($generus as $item)
+                        @include('generus.partials.card', ['variant' => 'grid'])
+                    @endforeach
+                </div>
             @else
                 <x-coverflow label="Daftar Generus" class="mt-5">
                     @foreach ($generus as $item)
-                        @php($assignment = $item->assignments->first())
-                        <x-coverflow-card :href="route('generus.show', $item)" :name="$item->full_name" :photo="$item->photo ? route('generus.photo', $item) : null"
-                            :subtitle="($item->registration_number ? $item->registration_number.' · ' : '').($assignment ? ($assignment->village?->name ?? '-').' / '.($assignment->group?->name ?? '-') : 'Belum ditempatkan')">
-                            <x-slot:meta><x-badge :color="match ($item->status) { 'active' => 'emerald', 'pindah_sambung' => 'amber', default => 'slate' }">{{ match ($item->status) { 'active' => 'Aktif', 'pindah_sambung' => 'Pindah Sambung', 'married' => 'Sudah Menikah', default => $item->status } }}</x-badge></x-slot:meta>
-                            @if (\App\Support\Access::can('manage-generus'))
-                                <a href="{{ route('generus.edit', $item) }}" class="rounded-full border border-white/40 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">Edit</a>
-                            @endif
-                        </x-coverflow-card>
+                        @include('generus.partials.card', ['variant' => 'carousel'])
                     @endforeach
                 </x-coverflow>
             @endif

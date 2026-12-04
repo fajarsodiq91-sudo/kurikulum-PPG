@@ -5,7 +5,7 @@ namespace App\Support;
 use Illuminate\Http\Request;
 
 /**
- * Resolves whether a member list renders as the 3D carousel (default) or the table. An explicit
+ * Resolves whether a member list renders as the 3D carousel (default), a card grid, or the table. An explicit
  * `?view=` choice is remembered in the session per list, so returning to the page keeps it.
  */
 class ListView
@@ -13,7 +13,7 @@ class ListView
     /**
      * @var list<string>
      */
-    private const VIEWS = ['carousel', 'table'];
+    private const VIEWS = ['carousel', 'grid', 'table'];
 
     public static function resolve(Request $request, string $list): string
     {

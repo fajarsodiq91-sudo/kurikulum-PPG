@@ -35,23 +35,23 @@
                 <x-view-toggle :current="$listView" />
             </div>
 
-            @if ($listView === 'carousel')
+            @if ($listView !== 'table')
                 @if ($teachers->isEmpty())
                     <x-empty-state filterable title="Belum ada data guru" description="Tambahkan guru pertama untuk mulai mengelola tenaga pendidik." class="mt-5" />
+                @elseif ($listView === 'grid')
+                    <div class="mt-5 grid gap-4 grid-cols-[repeat(auto-fill,minmax(13rem,1fr))]">
+                        @foreach ($teachers as $teacher)
+                            @include('teachers.partials.card', ['variant' => 'grid'])
+                        @endforeach
+                    </div>
                 @else
                     <x-coverflow label="Daftar Guru" class="mt-5">
                         @foreach ($teachers as $teacher)
-                            <x-coverflow-card :href="\App\Support\Access::can('manage-teachers') ? route('teachers.edit', $teacher) : null" link-label="Edit" :name="$teacher->name" :photo="$teacher->photo ? route('teachers.photo', $teacher) : null"
-                                :subtitle="($teacher->registration_number ? $teacher->registration_number.' · ' : '').($teacher->village?->name ?? '-').' / '.($teacher->group?->name ?? '-')">
-                                <x-slot:meta><x-badge :color="$teacher->status === 'active' ? 'emerald' : 'slate'">{{ $teacher->status === 'active' ? 'Aktif' : 'Nonaktif' }}</x-badge></x-slot:meta>
-                                @if (\App\Support\Access::can('manage-teachers'))
-                                    <a href="{{ route('teachers.id-card', $teacher) }}" class="rounded-full border border-white/40 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15">ID Card</a>
-                                @endif
-                            </x-coverflow-card>
+                            @include('teachers.partials.card', ['variant' => 'carousel'])
                         @endforeach
                     </x-coverflow>
                 @endif
-        @else
+            @else
             <div class="mt-5 overflow-auto sm:max-h-[70vh]">
                 <table class="data-table min-w-full text-left text-sm">
                     <thead class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-400">

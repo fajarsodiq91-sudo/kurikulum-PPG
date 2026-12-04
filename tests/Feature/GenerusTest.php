@@ -8,10 +8,12 @@ use App\Models\Generus;
 use App\Models\GenerusAssignment;
 use App\Models\Group;
 use App\Models\Guardian;
+use App\Models\LearningSession;
 use App\Models\Level;
 use App\Models\Permission;
 use App\Models\Region;
 use App\Models\Role;
+use App\Models\SessionAttendance;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Models\Village;
@@ -1121,13 +1123,32 @@ class GenerusTest extends TestCase
         Permission::create(['name' => 'view-generus', 'slug' => 'view-generus', 'module' => 'generus', 'is_active' => true]);
         $region = Region::create(['name' => 'Karawang Timur', 'code' => 'KRT', 'is_active' => true]);
         $village = Village::create(['region_id' => $region->id, 'name' => 'Desa A', 'code' => 'DSA', 'is_active' => true]);
-        $this->createPlacedGenerus($this->createGroupIn($village), 'PPG-VIEW-001', 'Generus Carousel');
+        $group = $this->createGroupIn($village);
+        $generus = $this->createPlacedGenerus($group, 'PPG-VIEW-001', 'Generus Carousel');
+        foreach (['present', 'late', 'absent', 'excused'] as $index => $attendanceStatus) {
+            $session = LearningSession::create([
+                'level' => LearningSession::LEVEL_GROUP,
+                'group_id' => $group->id,
+                'village_id' => $village->id,
+                'session_date' => now()->startOfMonth()->addDays($index)->toDateString(),
+                'status' => 'scheduled',
+            ]);
+            SessionAttendance::create(['learning_session_id' => $session->id, 'generus_id' => $generus->id, 'status' => $attendanceStatus]);
+        }
         $viewer = $this->createScopedUser('region', $region->id, 'view-generus');
 
         $this->actingAs($viewer)->get(route('generus.index'))
             ->assertOk()
             ->assertSee('data-coverflow-item', false)
             ->assertSee('Generus Carousel')
+            ->assertSee('Hadir bln ini')
+            ->assertSee('50%')
+            ->assertDontSee('data-table', false);
+
+        $this->actingAs($viewer)->get(route('generus.index', ['view' => 'grid']))
+            ->assertOk()
+            ->assertSee('Generus Carousel')
+            ->assertDontSee('data-coverflow-item', false)
             ->assertDontSee('data-table', false);
 
         $this->actingAs($viewer)->get(route('generus.index', ['view' => 'table']))

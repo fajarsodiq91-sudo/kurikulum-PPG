@@ -77,6 +77,12 @@ class GenerusController extends Controller
                 'assignments.region',
                 'assignments.village',
                 'assignments.group',
+                'assignments.level',
+                'learningClass',
+            ])
+            ->withCount([
+                'sessionAttendances as attendances_this_month_count' => fn (Builder $query) => $query->whereHas('learningSession', fn (Builder $session) => $session->whereBetween('session_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])),
+                'sessionAttendances as present_this_month_count' => fn (Builder $query) => $query->whereIn('status', ['present', 'late'])->whereHas('learningSession', fn (Builder $session) => $session->whereBetween('session_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])),
             ])
             ->when($search !== '', function ($query) use ($search): void {
                 $like = '%'.addcslashes($search, '%_\\').'%';
