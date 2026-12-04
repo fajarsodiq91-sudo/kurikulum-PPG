@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\Announcement;
 use App\Models\User;
 use App\Notifications\AnnouncementPublished;
+use App\Support\ListFilter;
 use App\Support\MusyawarohHierarchy;
 use App\Support\Sheets\AnnouncementSheet;
 use Illuminate\Http\RedirectResponse;
@@ -25,7 +26,11 @@ class AnnouncementController extends Controller
     public function index(Request $request): View
     {
         return view('announcements.index', [
-            'announcements' => Announcement::with('author')->latest('published_at')->paginate(25),
+            'announcements' => ListFilter::equals(
+                ListFilter::search(Announcement::with('author'), $request, ['title', 'body']),
+                $request,
+                ['status_berita' => 'status', 'templat' => 'template'],
+            )->latest('published_at')->paginate(25)->withQueryString(),
             'templates' => Announcement::TEMPLATES,
             'tree' => MusyawarohHierarchy::treeFor($request->user()),
             'defaultEventDate' => $request->string('event_date')->value() ?: null,

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\Generus;
 use App\Models\Guardian;
 use App\Models\ParentCommunication;
+use App\Support\ListFilter;
 use App\Support\Sheets\ParentCommunicationSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -27,9 +28,13 @@ class ParentCommunicationController extends Controller
 
         return view('parent-communications.index', [
             'communications' => StudentScope::limit(
-                ParentCommunication::with(['generus', 'guardian', 'teacher'])->latest('communicated_at')->latest('id'),
+                ListFilter::equals(
+                    ListFilter::search(ParentCommunication::with(['generus', 'guardian', 'teacher']), $request, ['subject', 'message', 'generus.full_name', 'guardian.full_name']),
+                    $request,
+                    ['saluran' => 'channel'],
+                )->latest('communicated_at')->latest('id'),
                 $viewIds,
-            )->paginate(25),
+            )->paginate(25)->withQueryString(),
             'generus' => StudentScope::limit(Generus::where('status', 'active')->orderBy('full_name'), $manageIds, 'id')->get(),
             'guardians' => Guardian::with('generus:id,full_name')
                 ->whereHas('generus', fn ($query) => $viewIds === null ? $query : $query->whereIn('generus.id', $viewIds))

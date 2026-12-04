@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AcademicYear;
 use App\Models\ActivitySchedule;
+use App\Models\Announcement;
 use App\Models\ClassGrade;
 use App\Models\Evaluation;
 use App\Models\EvaluationScore;
@@ -43,7 +44,7 @@ class ListFilterTest extends TestCase
         parent::setUp();
 
         $role = Role::create(['name' => 'Super Admin', 'slug' => 'super-admin', 'is_active' => true]);
-        foreach (['manage-ujian', 'manage-evaluations', 'manage-munaqosah', 'manage-report-cards', 'manage-follow-ups', 'manage-milestones', 'manage-activity-schedules', 'manage-tasks'] as $slug) {
+        foreach (['manage-ujian', 'manage-evaluations', 'manage-munaqosah', 'manage-report-cards', 'manage-follow-ups', 'manage-milestones', 'manage-activity-schedules', 'manage-tasks', 'manage-users', 'manage-communication', 'manage-announcements'] as $slug) {
             $role->permissions()->attach(Permission::create(['name' => $slug, 'slug' => $slug, 'module' => 'test', 'is_active' => true])->id);
         }
         $user = User::create(['name' => 'Admin', 'email' => 'admin-filter@ppg.test', 'password' => Hash::make('password123'), 'status' => 'active']);
@@ -126,6 +127,21 @@ class ListFilterTest extends TestCase
         $musyawaroh = $this->get(route('musyawaroh.index', ['bulan' => '2026-12']))->assertOk();
         $this->assertSame([$december->id], $musyawaroh->viewData('musyawarohs')->pluck('id')->all());
         $this->assertSame(['2026-12', '2026-11'], array_keys($musyawaroh->viewData('monthOptions')));
+    }
+
+    public function test_role_list_filters_by_permission_and_announcements_by_status(): void
+    {
+        $permission = Permission::where('slug', 'manage-ujian')->firstOrFail();
+        $penguji = Role::create(['name' => 'Penguji', 'slug' => 'penguji', 'is_active' => true]);
+        $penguji->permissions()->attach($permission->id);
+        Role::create(['name' => 'Tamu', 'slug' => 'tamu', 'is_active' => true]);
+
+        $roleIds = $this->get(route('roles.index', ['hak_akses' => $permission->id, 'q' => 'uji']))->assertOk()->viewData('roles')->pluck('id')->all();
+        $this->assertSame([$penguji->id], $roleIds);
+
+        $draft = Announcement::create(['user_id' => auth()->id(), 'title' => 'Draf Pengumuman', 'body' => 'Isi', 'status' => 'draft', 'template' => 'default']);
+        Announcement::create(['user_id' => auth()->id(), 'title' => 'Terbit', 'body' => 'Isi', 'status' => 'published', 'template' => 'default', 'published_at' => now()]);
+        $this->assertSame([$draft->id], $this->get(route('announcements.index', ['status_berita' => 'draft']))->assertOk()->viewData('announcements')->pluck('id')->all());
     }
 
     public function test_search_wildcards_are_matched_literally(): void

@@ -33,8 +33,10 @@
             'manage-activity-executions' => 'Kelola Pelaksanaan Kegiatan',
         ];
     @endphp
-
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('roles.export'), 'importUrl' => route('roles.import')])
+    <x-filter-bar :action="route('roles.index')" :export-url="route('roles.export')" :import-url="route('roles.import')" search-placeholder="Cari nama atau kode peran...">
+            <x-filter-select name="status_peran" label="Status" :options="['1' => 'Aktif', '0' => 'Nonaktif']" />
+            <x-filter-select name="hak_akses" label="Hak Akses" :options="$permissions" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

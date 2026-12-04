@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Support\ListFilter;
 use App\Support\Sheets\RoleSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,15 @@ class RoleController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Role::with('permissions')->latest();
+        ListFilter::search($query, $request, ['name', 'slug']);
+        ListFilter::equals($query, $request, ['status_peran' => 'is_active']);
+        $query->when($request->filled('hak_akses'), fn ($query) => $query->whereHas('permissions', fn ($permissions) => $permissions->whereKey($request->integer('hak_akses'))));
+
         return view('roles.index', [
-            'roles' => Role::with('permissions')->latest()->paginate(25),
+            'roles' => $query->paginate(25)->withQueryString(),
             'permissions' => Permission::query()->where('is_active', true)->orderBy('name')->get(),
         ]);
     }

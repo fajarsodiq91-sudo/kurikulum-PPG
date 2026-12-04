@@ -5,11 +5,15 @@
 @section('breadcrumb', 'Komunikasi / Pesan')
 
 @section('content')
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('communications.export'), 'importUrl' => \App\Support\Access::can('manage-communication') ? route('communications.import') : null])
+    <x-filter-bar :action="route('communications.index')" :export-url="route('communications.export')" :import-url="\App\Support\Access::can('manage-communication') ? route('communications.import') : null" search-placeholder="Cari subjek atau isi pesan...">
+            <x-filter-select name="saluran" label="Saluran" :options="['whatsapp' => 'WhatsApp', 'email' => 'Email', 'sms' => 'SMS']" />
+            <x-filter-select name="status_pesan" label="Status" :options="['draft' => 'Draft', 'sent' => 'Terkirim', 'failed' => 'Gagal']" />
+            <x-filter-select name="pelatihan" label="Pelatihan" :options="$trainings" option-label="title" />
+    </x-filter-bar>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
             @if (\App\Support\Access::can('manage-communication'))
-            <div class="lg:col-span-1 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Kirim Pesan</h2>
                 <form method="POST" action="{{ route('communications.store') }}">
                     @csrf
@@ -51,7 +55,7 @@
             </div>
             @endif
 
-            <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="min-w-0 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Riwayat Komunikasi</h2>
                 <div class="overflow-auto sm:max-h-[70vh]">
                     <table class="data-table min-w-full text-left text-sm">
@@ -71,7 +75,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="py-4"><x-empty-state title="Belum ada komunikasi." class="border-none bg-transparent" /></td>
+                                    <td colspan="3" class="py-4"><x-empty-state filterable title="Belum ada komunikasi." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

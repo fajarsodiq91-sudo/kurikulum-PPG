@@ -8,8 +8,9 @@
     @php
         $inputClass = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-100';
     @endphp
-
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('parent-communications.export'), 'importUrl' => \App\Support\Access::can('manage-parent-communications') ? route('parent-communications.import') : null])
+    <x-filter-bar :action="route('parent-communications.index')" :export-url="route('parent-communications.export')" :import-url="\App\Support\Access::can('manage-parent-communications') ? route('parent-communications.import') : null" search-placeholder="Cari generus, orang tua, atau isi...">
+            <x-filter-select name="saluran" label="Saluran" :options="array_combine($channels, $channels)" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
         @if (\App\Support\Access::can('manage-parent-communications'))

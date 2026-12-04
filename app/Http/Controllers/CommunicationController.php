@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\Communication;
 use App\Models\Training;
+use App\Support\ListFilter;
 use App\Support\Sheets\CommunicationSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,10 +16,14 @@ class CommunicationController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Communication::with('training')->latest();
+        ListFilter::search($query, $request, ['subject', 'message']);
+        ListFilter::equals($query, $request, ['saluran' => 'channel', 'status_pesan' => 'status', 'pelatihan' => 'training_id']);
+
         return view('communications.index', [
-            'communications' => Communication::with('training')->latest()->paginate(25),
+            'communications' => $query->paginate(25)->withQueryString(),
             'trainings' => Training::latest()->get(),
         ]);
     }

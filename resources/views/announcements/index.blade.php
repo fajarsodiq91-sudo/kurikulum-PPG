@@ -5,7 +5,10 @@
 @section('breadcrumb', 'Berita')
 
 @section('content')
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('announcements.export'), 'importUrl' => \App\Support\Access::can('manage-announcements') ? route('announcements.import') : null])
+    <x-filter-bar :action="route('announcements.index')" :export-url="route('announcements.export')" :import-url="\App\Support\Access::can('manage-announcements') ? route('announcements.import') : null" search-placeholder="Cari judul atau isi berita...">
+            <x-filter-select name="status_berita" label="Status" :options="['published' => 'Terbit', 'draft' => 'Draft']" />
+            <x-filter-select name="templat" label="Templat" :options="$templates" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(20rem,0.9fr)_minmax(0,1.5fr)]">
         @if (\App\Support\Access::can('manage-announcements'))

@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\AnnualAudit;
 use App\Models\Generus;
 use App\Models\Semester;
+use App\Support\ListFilter;
 use App\Support\Sheets\AnnualAuditSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -18,10 +19,14 @@ class AnnualAuditController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = AnnualAudit::with(['generus', 'academicYear', 'semester'])->latest();
+        ListFilter::search($query, $request, ['generus.full_name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'tipe' => 'audit_type', 'kondisi' => 'overall_status']);
+
         return view('annual-audits.index', [
-            'annualAudits' => StudentScope::limit(AnnualAudit::with(['generus', 'academicYear', 'semester'])->latest(), StudentScope::viewIds(request()->user(), 'manage-annual-audit'))->paginate(25),
+            'annualAudits' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-annual-audit'))->paginate(25)->withQueryString(),
             'generus' => StudentScope::limit(Generus::query(), $this->studentIds(), 'id')->get(),
             'academicYears' => AcademicYear::where('is_active', true)->get(),
             'semesters' => Semester::where('is_active', true)->get(),

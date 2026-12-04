@@ -5,7 +5,12 @@
 @section('breadcrumb', 'Audit Tahunan')
 
 @section('content')
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('annual-audits.export'), 'importUrl' => \App\Support\Access::can('manage-annual-audit') ? route('annual-audits.import') : null])
+    <x-filter-bar :action="route('annual-audits.index')" :export-url="route('annual-audits.export')" :import-url="\App\Support\Access::can('manage-annual-audit') ? route('annual-audits.import') : null" search-placeholder="Cari nama generus...">
+            <x-filter-select name="tahun" label="Tahun" :options="$academicYears" />
+            <x-filter-select name="semester" label="Semester" :options="$semesters" />
+            <x-filter-select name="tipe" label="Tipe" :options="['annual-review' => 'Review Tahunan', 'mid-year-review' => 'Review Tengah Tahun']" />
+            <x-filter-select name="kondisi" label="Kondisi" :options="['good' => 'Baik', 'average' => 'Cukup', 'needs_attention' => 'Perlu Perhatian']" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-3">
         @if (\App\Support\Access::can('manage-annual-audit'))
@@ -88,7 +93,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-6"><x-empty-state title="Belum ada audit tahunan." class="border-none bg-transparent" /></td>
+                                <td colspan="3" class="py-6"><x-empty-state filterable title="Belum ada audit tahunan." class="border-none bg-transparent" /></td>
                             </tr>
                         @endforelse
                     </tbody>
