@@ -5,7 +5,10 @@
 @section('breadcrumb', 'Program Pembinaan / Pelaksanaan Program')
 
 @section('content')
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('activity-executions.export'), 'importUrl' => \App\Support\Access::can('manage-activity-executions') ? route('activity-executions.import') : null])
+    <x-filter-bar :action="route('activity-executions.index')" :export-url="route('activity-executions.export')" :import-url="\App\Support\Access::can('manage-activity-executions') ? route('activity-executions.import') : null" search-placeholder="Cari kegiatan atau hasil...">
+            <x-filter-select name="kegiatan" label="Kegiatan" :options="$activitySchedules" option-label="title" />
+            <x-filter-select name="status_pelaksanaan" label="Status" :options="['completed' => 'Selesai', 'partial' => 'Sebagian', 'cancelled' => 'Dibatalkan']" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-3">
         @if (\App\Support\Access::can('manage-activity-executions'))
@@ -65,7 +68,7 @@
                                 <td class="py-3 pr-4" data-label="Hadir">{{ $execution->attendance_count }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="py-6"><x-empty-state title="Belum ada pelaksanaan kegiatan." class="border-none bg-transparent" /></td></tr>
+                            <tr><td colspan="4" class="py-6"><x-empty-state filterable title="Belum ada pelaksanaan kegiatan." class="border-none bg-transparent" /></td></tr>
                         @endforelse
                     </tbody>
                 </table>

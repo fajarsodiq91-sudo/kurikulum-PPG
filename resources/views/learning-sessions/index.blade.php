@@ -18,8 +18,11 @@
         @endif
     </div>
     @endsection
-
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('learning-sessions.export')])
+    <x-filter-bar :action="route('learning-sessions.index')" :export-url="route('learning-sessions.export')" search-placeholder="Cari guru, materi, atau lokasi...">
+            <x-filter-select name="kelas" label="Kelas" :options="$classGrades" />
+            <x-filter-select name="kelompok" label="Kelompok" :options="$groups" />
+            <x-filter-select name="status_sesi" label="Status" :options="['scheduled' => 'Terjadwal', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan']" />
+    </x-filter-bar>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
             @if (\App\Support\Access::can('manage-learning-sessions'))
@@ -158,7 +161,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="py-4"><x-empty-state title="Belum ada sesi KBM." class="border-none bg-transparent" /></td>
+                                    <td colspan="7" class="py-4"><x-empty-state filterable title="Belum ada sesi KBM." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

@@ -5,7 +5,10 @@
 @section('breadcrumb', 'Program Pembinaan / Jadwal Program')
 
 @section('content')
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('activity-schedules.export'), 'importUrl' => \App\Support\Access::can('manage-activity-schedules') ? route('activity-schedules.import') : null])
+    <x-filter-bar :action="route('activity-schedules.index')" :export-url="route('activity-schedules.export')" :import-url="\App\Support\Access::can('manage-activity-schedules') ? route('activity-schedules.import') : null" search-placeholder="Cari judul atau lokasi...">
+            <x-filter-select name="jenis" label="Jenis" :options="$typeLabels" />
+            <x-filter-select name="status_jadwal" label="Status" :options="['planned' => 'Direncanakan', 'confirmed' => 'Dikonfirmasi', 'completed' => 'Selesai']" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-3">
         @if (\App\Support\Access::can('manage-activity-schedules'))
@@ -132,7 +135,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="py-6"><x-empty-state title="Belum ada jadwal kegiatan." class="border-none bg-transparent" /></td>
+                                <td colspan="4" class="py-6"><x-empty-state filterable title="Belum ada jadwal kegiatan." class="border-none bg-transparent" /></td>
                             </tr>
                         @endforelse
                     </tbody>

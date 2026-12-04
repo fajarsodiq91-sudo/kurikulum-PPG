@@ -5,11 +5,14 @@
 @section('breadcrumb', 'KBM / Presensi')
 
 @section('content')
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('session-attendances.export'), 'importUrl' => \App\Support\Access::can('manage-learning-attendance') ? route('session-attendances.import') : null])
+    <x-filter-bar :action="route('session-attendances.index')" :export-url="route('session-attendances.export')" :import-url="\App\Support\Access::can('manage-learning-attendance') ? route('session-attendances.import') : null" search-placeholder="Cari nama generus...">
+            <x-filter-select name="status_hadir" label="Status" :options="$statuses" />
+            <x-filter-select name="metode" label="Metode" :options="['manual' => 'Manual', 'qr' => 'QR', 'rfid' => 'RFID', 'face' => 'Wajah']" />
+    </x-filter-bar>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
             @if (\App\Support\Access::can('manage-learning-attendance'))
-            <div class="lg:col-span-1 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Tambah Presensi</h2>
                 <form method="POST" action="{{ route('session-attendances.store') }}">
                     @csrf
@@ -20,7 +23,7 @@
             </div>
             @endif
 
-            <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="min-w-0 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Presensi</h2>
                 <div class="overflow-auto sm:max-h-[70vh]">
                     <table class="data-table min-w-full text-left text-sm">
@@ -42,7 +45,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="py-4"><x-empty-state title="Belum ada presensi." class="border-none bg-transparent" /></td>
+                                    <td colspan="4" class="py-4"><x-empty-state filterable title="Belum ada presensi." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>

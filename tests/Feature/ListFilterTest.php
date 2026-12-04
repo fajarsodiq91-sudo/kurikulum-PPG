@@ -3,14 +3,18 @@
 namespace Tests\Feature;
 
 use App\Models\AcademicYear;
+use App\Models\ActivitySchedule;
 use App\Models\ClassGrade;
 use App\Models\Evaluation;
 use App\Models\EvaluationScore;
+use App\Models\FollowUp;
 use App\Models\Generus;
 use App\Models\LearningMaterial;
 use App\Models\MaterialCategory;
 use App\Models\MaterialChapter;
+use App\Models\Milestone;
 use App\Models\Munaqosah;
+use App\Models\Musyawaroh;
 use App\Models\Permission;
 use App\Models\ReportCard;
 use App\Models\Role;
@@ -38,8 +42,8 @@ class ListFilterTest extends TestCase
     {
         parent::setUp();
 
-        $role = Role::create(['name' => 'Admin', 'slug' => 'admin-filter', 'is_active' => true]);
-        foreach (['manage-ujian', 'manage-evaluations', 'manage-munaqosah', 'manage-report-cards'] as $slug) {
+        $role = Role::create(['name' => 'Super Admin', 'slug' => 'super-admin', 'is_active' => true]);
+        foreach (['manage-ujian', 'manage-evaluations', 'manage-munaqosah', 'manage-report-cards', 'manage-follow-ups', 'manage-milestones', 'manage-activity-schedules', 'manage-tasks'] as $slug) {
             $role->permissions()->attach(Permission::create(['name' => $slug, 'slug' => $slug, 'module' => 'test', 'is_active' => true])->id);
         }
         $user = User::create(['name' => 'Admin', 'email' => 'admin-filter@ppg.test', 'password' => Hash::make('password123'), 'status' => 'active']);
@@ -97,6 +101,31 @@ class ListFilterTest extends TestCase
         $this->assertSame([$quiz->id], $this->get(route('evaluations.index', ['status_evaluasi' => 'completed']))->viewData('evaluations')->pluck('id')->all());
         $this->assertSame([$exam->id], $this->get(route('evaluations.index', ['q' => 'hafalan']))->viewData('evaluations')->pluck('id')->all());
         $this->assertSame([$quizScore->id], $this->get(route('evaluation-scores.index', ['evaluasi' => $quiz->id]))->viewData('scores')->pluck('id')->all());
+    }
+
+    public function test_follow_up_and_milestone_lists_filter_by_priority_and_status(): void
+    {
+        $teacher = Teacher::create(['registration_number' => '260199101', 'name' => 'Guru Tindak', 'gender' => 'male', 'status' => 'active']);
+        $urgent = FollowUp::create(['generus_id' => $this->ahmad->id, 'teacher_id' => $teacher->id, 'title' => 'Sering absen', 'follow_up_date' => now(), 'priority' => 'high', 'status' => 'scheduled']);
+        FollowUp::create(['generus_id' => $this->budi->id, 'teacher_id' => $teacher->id, 'title' => 'Bacaan', 'follow_up_date' => now(), 'priority' => 'low', 'status' => 'done']);
+        $achieved = Milestone::create(['generus_id' => $this->budi->id, 'academic_year_id' => $this->firstSemester->academic_year_id, 'semester_id' => $this->firstSemester->id, 'title' => 'Khatam Iqro', 'achievement_date' => now(), 'status' => 'achieved']);
+        Milestone::create(['generus_id' => $this->ahmad->id, 'academic_year_id' => $this->firstSemester->academic_year_id, 'semester_id' => $this->firstSemester->id, 'title' => 'Hafal Juz 30', 'achievement_date' => now(), 'status' => 'pending']);
+
+        $this->assertSame([$urgent->id], $this->get(route('follow-ups.index', ['prioritas' => 'high']))->viewData('followUps')->pluck('id')->all());
+        $this->assertSame([$achieved->id], $this->get(route('milestones.index', ['status_milestone' => 'achieved', 'q' => 'iqro']))->viewData('milestones')->pluck('id')->all());
+    }
+
+    public function test_activity_schedules_and_musyawaroh_are_searchable_and_musyawaroh_filters_by_month(): void
+    {
+        $rapat = ActivitySchedule::create(['title' => 'Rapat Pengurus', 'type' => 'meeting', 'scheduled_at' => now(), 'status' => 'planned']);
+        ActivitySchedule::create(['title' => 'Pelatihan Guru', 'type' => 'training', 'scheduled_at' => now(), 'status' => 'planned']);
+        $december = Musyawaroh::create(['title' => 'Musyawaroh Desember', 'meeting_date' => '2026-12-10', 'created_by_id' => auth()->id()]);
+        Musyawaroh::create(['title' => 'Musyawaroh November', 'meeting_date' => '2026-11-10', 'created_by_id' => auth()->id()]);
+
+        $this->assertSame([$rapat->id], $this->get(route('activity-schedules.index', ['q' => 'rapat']))->viewData('activitySchedules')->pluck('id')->all());
+        $musyawaroh = $this->get(route('musyawaroh.index', ['bulan' => '2026-12']))->assertOk();
+        $this->assertSame([$december->id], $musyawaroh->viewData('musyawarohs')->pluck('id')->all());
+        $this->assertSame(['2026-12', '2026-11'], array_keys($musyawaroh->viewData('monthOptions')));
     }
 
     public function test_search_wildcards_are_matched_literally(): void

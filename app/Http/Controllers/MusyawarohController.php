@@ -8,10 +8,12 @@ use App\Models\Notulen;
 use App\Models\User;
 use App\Notifications\MusyawarohInvited;
 use App\Notifications\MusyawarohNotulenSent;
+use App\Support\ListFilter;
 use App\Support\MusyawarohHierarchy;
 use App\Support\TaskHierarchy;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
@@ -24,7 +26,11 @@ class MusyawarohController extends Controller
     {
         $user = $request->user();
 
-        $musyawarohs = Musyawaroh::visibleTo($user)
+        $musyawarohs = ListFilter::search(Musyawaroh::visibleTo($user), $request, ['title', 'location'])
+            ->when($request->filled('bulan'), fn ($query) => $query->whereBetween('meeting_date', [
+                $request->date('bulan', 'Y-m')?->startOfMonth()->toDateString(),
+                $request->date('bulan', 'Y-m')?->endOfMonth()->toDateString(),
+            ]))
             ->with(['createdBy', 'attendees', 'notulens'])
             ->latest('meeting_date')
             ->latest('id')
@@ -32,6 +38,11 @@ class MusyawarohController extends Controller
 
         return view('musyawaroh.index', [
             'musyawarohs' => $musyawarohs,
+            'monthOptions' => Musyawaroh::visibleTo($user)->whereNotNull('meeting_date')->pluck('meeting_date')
+                ->map(fn ($date) => Carbon::parse($date))
+                ->sortDesc()
+                ->mapWithKeys(fn ($date) => [$date->format('Y-m') => $date->translatedFormat('F Y')])
+                ->all(),
         ]);
     }
 

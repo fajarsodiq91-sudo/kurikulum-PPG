@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\ActivityExecution;
 use App\Models\ActivitySchedule;
+use App\Support\ListFilter;
 use App\Support\Sheets\ActivityExecutionSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,10 +16,14 @@ class ActivityExecutionController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = ActivityExecution::with('activitySchedule')->latest();
+        ListFilter::search($query, $request, ['activitySchedule.title', 'outcome']);
+        ListFilter::equals($query, $request, ['kegiatan' => 'activity_schedule_id', 'status_pelaksanaan' => 'status']);
+
         return view('activity-executions.index', [
-            'activityExecutions' => ActivityExecution::with('activitySchedule')->latest()->paginate(25),
+            'activityExecutions' => $query->paginate(25)->withQueryString(),
             'activitySchedules' => ActivitySchedule::latest()->get(),
         ]);
     }

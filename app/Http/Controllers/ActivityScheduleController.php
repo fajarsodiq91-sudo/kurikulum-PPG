@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\ActivitySchedule;
 use App\Models\ActivityType;
+use App\Support\ListFilter;
 use App\Support\Sheets\ActivityScheduleSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,14 @@ class ActivityScheduleController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = ActivitySchedule::with('organizationUnit')->latest();
+        ListFilter::search($query, $request, ['title', 'location']);
+        ListFilter::equals($query, $request, ['jenis' => 'type', 'status_jadwal' => 'status']);
+
         return view('activity-schedules.index', [
-            'activitySchedules' => ActivitySchedule::with('organizationUnit')->latest()->paginate(25),
+            'activitySchedules' => $query->paginate(25)->withQueryString(),
             'activityTypes' => ActivityType::query()->where('is_active', true)->ordered()->get(),
             'typeLabels' => ActivityType::labels(),
         ]);

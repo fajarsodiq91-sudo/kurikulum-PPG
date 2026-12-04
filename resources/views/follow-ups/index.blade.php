@@ -5,7 +5,11 @@
 @section('breadcrumb', 'Follow Up Pembinaan')
 
 @section('content')
-    @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('follow-ups.export'), 'importUrl' => \App\Support\Access::can('manage-follow-ups') ? route('follow-ups.import') : null])
+    <x-filter-bar :action="route('follow-ups.index')" :export-url="route('follow-ups.export')" :import-url="\App\Support\Access::can('manage-follow-ups') ? route('follow-ups.import') : null" search-placeholder="Cari judul atau nama generus...">
+            <x-filter-select name="prioritas" label="Prioritas" :options="['low' => 'Rendah', 'medium' => 'Sedang', 'high' => 'Tinggi']" />
+            <x-filter-select name="status_tindak" label="Status" :options="['scheduled' => 'Terjadwal', 'in-progress' => 'Berjalan', 'done' => 'Selesai']" />
+            <x-filter-select name="guru" label="Guru" :options="$teachers" />
+    </x-filter-bar>
 
     <div class="grid gap-6 lg:grid-cols-3">
         @if (\App\Support\Access::can('manage-follow-ups'))
@@ -88,7 +92,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="py-6"><x-empty-state title="Belum ada follow up." class="border-none bg-transparent" /></td>
+                                <td colspan="3" class="py-6"><x-empty-state filterable title="Belum ada follow up." class="border-none bg-transparent" /></td>
                             </tr>
                         @endforelse
                     </tbody>

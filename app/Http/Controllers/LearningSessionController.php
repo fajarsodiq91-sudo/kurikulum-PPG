@@ -9,6 +9,7 @@ use App\Models\LearningMaterial;
 use App\Models\LearningSession;
 use App\Models\Teacher;
 use App\Models\Village;
+use App\Support\ListFilter;
 use App\Support\Sheets\LearningSessionSheet;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,11 @@ class LearningSessionController extends Controller
         $canManageAllSessions = $user?->hasGlobalAccess(LearningSession::MANAGE_PERMISSION) ?? false;
 
         return view('learning-sessions.index', [
-            'sessions' => LearningSession::visibleTo($user)->with(['teacher', 'material', 'village', 'group'])->latest()->paginate(25),
+            'sessions' => ListFilter::equals(
+                ListFilter::search(LearningSession::visibleTo($user)->with(['teacher', 'material', 'village', 'group']), $request, ['location', 'teacher.name', 'material.title']),
+                $request,
+                ['kelas' => 'class_grade_id', 'kelompok' => 'group_id', 'status_sesi' => 'status'],
+            )->latest()->paginate(25)->withQueryString(),
             'attendableIds' => LearningSession::query()->attendableBy($user)->pluck('id')->all(),
             'canManageAllSessions' => $canManageAllSessions,
             'completableIds' => $canManageAllSessions ? null : LearningSession::query()->attendableBy($user)->pluck('id')->all(),

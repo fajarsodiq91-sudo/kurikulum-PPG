@@ -13,8 +13,12 @@
     @endif
     @endsection
 
+    <x-filter-bar :action="route('musyawaroh.index')" search-placeholder="Cari judul atau lokasi...">
+        <x-filter-select name="bulan" label="Bulan" :options="$monthOptions" />
+    </x-filter-bar>
+
     @if ($musyawarohs->isEmpty())
-        <x-empty-state title="Belum ada musyawaroh." description="Buat musyawaroh untuk mencatat daftar hadir dan notulen." class="mb-6" />
+        <x-empty-state filterable title="Belum ada musyawaroh." description="Buat musyawaroh untuk mencatat daftar hadir dan notulen." class="mb-6" />
     @else
         <div class="grid gap-4 md:grid-cols-2">
             @foreach ($musyawarohs as $musyawaroh)

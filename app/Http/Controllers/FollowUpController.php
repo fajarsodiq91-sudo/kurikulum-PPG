@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\HandlesSheets;
 use App\Models\FollowUp;
 use App\Models\Generus;
 use App\Models\Teacher;
+use App\Support\ListFilter;
 use App\Support\Sheets\FollowUpSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -17,10 +18,14 @@ class FollowUpController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = FollowUp::with(['generus', 'teacher'])->latest();
+        ListFilter::search($query, $request, ['title', 'generus.full_name']);
+        ListFilter::equals($query, $request, ['prioritas' => 'priority', 'status_tindak' => 'status', 'guru' => 'teacher_id']);
+
         return view('follow-ups.index', [
-            'followUps' => StudentScope::limit(FollowUp::with(['generus', 'teacher'])->latest(), StudentScope::viewIds(request()->user(), 'manage-follow-ups'))->paginate(25),
+            'followUps' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-follow-ups'))->paginate(25)->withQueryString(),
             'generus' => StudentScope::limit(Generus::query(), $this->studentIds(), 'id')->get(),
             'teachers' => Teacher::where('status', 'active')
                 ->when($this->isTeacherRestricted(), fn ($query) => $query->whereKey(request()->user()->teacher_id))

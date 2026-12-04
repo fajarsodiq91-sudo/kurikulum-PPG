@@ -7,6 +7,7 @@ use App\Models\AcademicYear;
 use App\Models\Generus;
 use App\Models\Milestone;
 use App\Models\Semester;
+use App\Support\ListFilter;
 use App\Support\Sheets\MilestoneSheet;
 use App\Support\StudentScope;
 use Illuminate\Http\RedirectResponse;
@@ -18,10 +19,14 @@ class MilestoneController extends Controller
 {
     use HandlesSheets;
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = Milestone::with(['generus', 'academicYear', 'semester'])->latest();
+        ListFilter::search($query, $request, ['title', 'generus.full_name']);
+        ListFilter::equals($query, $request, ['tahun' => 'academic_year_id', 'semester' => 'semester_id', 'status_milestone' => 'status']);
+
         return view('milestones.index', [
-            'milestones' => StudentScope::limit(Milestone::with(['generus', 'academicYear', 'semester'])->latest(), StudentScope::viewIds(request()->user(), 'manage-milestones'))->paginate(25),
+            'milestones' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-milestones'))->paginate(25)->withQueryString(),
             'generus' => StudentScope::limit(Generus::query(), $this->studentIds(), 'id')->get(),
             'academicYears' => AcademicYear::where('is_active', true)->get(),
             'semesters' => Semester::where('is_active', true)->get(),

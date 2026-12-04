@@ -7,6 +7,7 @@ use App\Models\Generus;
 use App\Models\LearningMaterial;
 use App\Models\LearningSession;
 use App\Models\SessionAttendance;
+use App\Support\ListFilter;
 use App\Support\Sheets\SessionAttendanceSheet;
 use App\Support\StudentScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,10 +26,15 @@ class SessionAttendanceController extends Controller
      */
     private const STATUSES = ['present' => 'Hadir', 'late' => 'Terlambat', 'excused' => 'Izin', 'absent' => 'Absen'];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $query = SessionAttendance::with(['learningSession', 'generus'])->latest();
+        ListFilter::search($query, $request, ['generus.full_name']);
+        ListFilter::equals($query, $request, ['status_hadir' => 'status', 'metode' => 'method']);
+
         return view('session-attendances.index', [
-            'attendances' => StudentScope::limit(SessionAttendance::with(['learningSession', 'generus'])->latest(), StudentScope::viewIds(request()->user(), 'manage-learning-attendance'))->paginate(25),
+            'attendances' => StudentScope::limit($query, StudentScope::viewIds($request->user(), 'manage-learning-attendance'))->paginate(25)->withQueryString(),
+            'statuses' => self::STATUSES,
             ...$this->formOptions(),
         ]);
     }

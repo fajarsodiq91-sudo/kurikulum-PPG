@@ -5,11 +5,15 @@
 @section('breadcrumb', 'Program Pembinaan / Milestone')
 
 @section('content')
-        @include('layouts.partials.spreadsheet-tools', ['exportUrl' => route('milestones.export'), 'importUrl' => \App\Support\Access::can('manage-milestones') ? route('milestones.import') : null])
+    <x-filter-bar :action="route('milestones.index')" :export-url="route('milestones.export')" :import-url="\App\Support\Access::can('manage-milestones') ? route('milestones.import') : null" search-placeholder="Cari judul atau nama generus...">
+            <x-filter-select name="tahun" label="Tahun" :options="$academicYears" />
+            <x-filter-select name="semester" label="Semester" :options="$semesters" />
+            <x-filter-select name="status_milestone" label="Status" :options="['achieved' => 'Tercapai', 'in-progress' => 'Berjalan', 'pending' => 'Menunggu']" />
+    </x-filter-bar>
 
         <div class="grid gap-6 lg:grid-cols-[minmax(18rem,0.8fr)_minmax(0,1.5fr)]">
             @if (\App\Support\Access::can('manage-milestones'))
-            <div class="lg:col-span-1 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Tambah Milestone</h2>
                 <form method="POST" action="{{ route('milestones.store') }}">
                     @csrf
@@ -69,7 +73,7 @@
             </div>
             @endif
 
-            <div class="lg:col-span-2 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
+            <div class="min-w-0 rounded-xl bg-white p-6 shadow-sm border border-slate-200">
                 <h2 class="text-xl font-semibold mb-4">Daftar Milestone</h2>
                 <div class="overflow-auto sm:max-h-[70vh]">
                     <table class="data-table min-w-full text-left text-sm">
@@ -89,7 +93,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="py-4"><x-empty-state title="Belum ada milestone." class="border-none bg-transparent" /></td>
+                                    <td colspan="3" class="py-4"><x-empty-state filterable title="Belum ada milestone." class="border-none bg-transparent" /></td>
                                 </tr>
                             @endforelse
                         </tbody>
